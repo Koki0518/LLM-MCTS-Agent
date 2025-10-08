@@ -1,10 +1,22 @@
-**On command prompt**
+## How to Run 
 
-1. cd pokemon-showdown
-**Only for the first time**(
-*npm install*
-*npm run build*)
-2. node pokemon-showdown start --no-security
-3. **Leave the server running**
-4. run the code
-5. server at http://localhost:8000
+1.  **Open the command prompt and navigate to the project directory**
+    ```shell
+    cd pokemon-showdown
+    ```
+
+2.  **For the first time only, run the setup commands.**
+    ```shell
+    npm install
+    npm run build
+    ```
+
+3.  **Start the server** (Keep this terminal window running)
+    ```shell
+    node pokemon-showdown start --no-security
+    ```
+
+4.  **Run your code**
+
+5.  **Access the server in your browser**
+    [http://localhost:8000](http://localhost:8000)
