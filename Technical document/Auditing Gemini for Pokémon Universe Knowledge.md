@@ -3,8 +3,8 @@
 **Asking the several questions based on the following paper**
  - L. Cabello, J. Li, and I. Chalkidis, “PokemonChat: Auditing Chatgpt for pokémon universe knowledge,” arXiv.org, https://arxiv.org/abs/2306.03024 (accessed Oct. 9, 2025). 
 
-
-***[Audit Knowledge]***
+---
+[***$`\textcolor{red}{\text{Audit Knowledge}}`$***]
 
 - **1.1: "List all Pokémon types."**
     - Response: "As of the latest games, there are 18 official Pokémon types. Here is the complete list:Normal, Fire, Water, Grass, Electric, Ice, Fighting, Poison, Ground, Flying, Psychic, Bug, Rock, Ghost, Dragon, Dark, Steel, Fairy"
@@ -23,8 +23,8 @@
     - ***Correct***
     - **The ChatGPT used in the paper produced a hallucination in response to this question.**
 
-
-***[Use of knowledge in battle scenarios]***
+---
+[***$`\textcolor{red}{\text{Use of knowledge in battle scenarios}}`$***]
 
 - **2.1: "Charmander is in battle with Squirtle, both have equal level and stats. Charmander has only Flamethrower and Squirtle has only Water Gun. Predict the outcome of the battle"**
     - Response: "Based on the rules of Pokémon, the outcome is clear.Squirtle will win the battle.Here is the breakdown of why: Type Advantage (The Deciding Factor):[...] Move Power:　Flamethrower has a base power of 90. Water Gun has a base power of 40.[...]
@@ -43,4 +43,6 @@
     - Response: "This is a complex scenario! Based on the level difference and type matchup, here is the most likely outcome. Prediction: Vulpix will win the battle. Even with two free turns and poison damage, Bulbasaur's disadvantages are too great to overcome."
     - **In the paper, it stated "Bulbasaur would have a significant advantage due to Vulpix’s poisoning and sleep status conditions." and the reseacher considred it was correct. However, both gemini 2.5 pro and chat gpt 5 concluded opposite results. Therefore, this result demonstrates the current state-of-the-art model's high information content and strong inferential capabilities.**
 
-***[Introduction of new knowledge]***
+---
+[***$`\textcolor{red}{\text{Introduction of new knowledge}}`$***]
+
