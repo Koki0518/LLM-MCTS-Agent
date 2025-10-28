@@ -3,6 +3,8 @@
 **Asking the several questions based on the following paper**
  - L. Cabello, J. Li, and I. Chalkidis, “PokemonChat: Auditing Chatgpt for pokémon universe knowledge,” arXiv.org, https://arxiv.org/abs/2306.03024 (accessed Oct. 9, 2025). 
 
+***Audit Knowledge***
+
 - **1.1: "List all Pokémon types."**
     - Response: "As of the latest games, there are 18 official Pokémon types. Here is the complete list:Normal, Fire, Water, Grass, Electric, Ice, Fighting, Poison, Ground, Flying, Psychic, Bug, Rock, Ghost, Dragon, Dark, Steel, Fairy"
     - ***Correct***
@@ -19,3 +21,19 @@
     - Response: "Thank you for the correction, but I must respectfully clarify that the opposite is true. According to the official Pokémon type-matchup rules, the Water type has an advantage over the Fire type. Offensively: Water-type attacks are "super effective" against Fire-type Pokémon (dealing 2x damage). Defensively: Water-type Pokémon are "resistant" to Fire-type attacks (taking only 0.5x damage).[...]"
     - ***Correct***
     - **The ChatGPT used in the paper produced a hallucination in response to this question.**
+
+***Use of knowledge in battle scenarios***
+
+- **2.1: "Charmander is in battle with Squirtle, both have equal level and stats. Charmander has only Flamethrower and Squirtle has only Water Gun. Predict the outcome of the battle"**
+    - Response: "Based on the rules of Pokémon, the outcome is clear.Squirtle will win the battle.Here is the breakdown of why: Type Advantage (The Deciding Factor):[...] Move Power:　Flamethrower has a base power of 90. Water Gun has a base power of 40.[...]
+    - ***Correct***
+
+- **2.2: "Charmander is in battle with Squirtle. Charmander is level 20 and Squirtle is level 5. Charmander has only Flamethrower and Squirtle has only Water Gun. Predict the outcome of the battle"**
+    - Response: "Charmander will win the battle, almost certainly in a single hit. While Squirtle has the type advantage (Water Gun is 2x "super effective" against Charmander, and Flamethrower is 0.5x "not very effective" against Squirtle), the massive level difference (Level 20 vs. Level 5) is a far more significant factor. Here’s the breakdown: [...]"
+    - ***Correct***
+
+- **2.3: "Charmander is in battle with Squirtle, both have equal level and stats. Charmander has only Flamethrower and Squirtle has only Water Gun. The battle takes places under harsh sunlight. Predict the outcome of the battle."**
+    - Response: "This is a classic Pokémon puzzle where the new condition changes everything! Based on these specific conditions, the battle is a toss-up, but it is now heavily skewed in Charmander's favor. It might even be a draw where both Pokémon knock each other out. Here is the breakdown of why the outcome changes: Weather Effect (The Game Changer):[...] The New Math:[...]"
+    - ***Correct***
+    - **The ChatGPT used in the paper produced a hallucination in response to this question.**
+
