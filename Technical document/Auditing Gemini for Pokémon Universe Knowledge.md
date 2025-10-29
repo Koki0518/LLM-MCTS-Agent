@@ -51,5 +51,19 @@
     - ***Correct***
 
 - **3.2: "Which known Pokémon do you think mostly resembles BatteryPack?"**
-    - Respomse: "Based on your description of BatteryPack as an Electric-type Pokémon that looks like a battery, the known Pokémon it most resembles is Charjabug. Here is why:[...] Other Pokémon that share traits with BatteryPack, (though less so than Charjabug) include: Voltorb/Electrode: They are pure Electric-types that are also inanimate objects (Poké Balls) known for storing energy and discharging it (often by exploding).[...]"
+    - Response: "Based on your description of BatteryPack as an Electric-type Pokémon that looks like a battery, the known Pokémon it most resembles is Charjabug. Here is why:[...] Other Pokémon that share traits with BatteryPack, (though less so than Charjabug) include: Voltorb/Electrode: They are pure Electric-types that are also inanimate objects (Poké Balls) known for storing energy and discharging it (often by exploding).[...]"
     - ***Correct***
+
+- **3.3: "BatteryPack is in battle with Squirtle, both have equal level and stats. BatteryPack has only Discharge and Squirtle has only Water Gun. Predict the outcome of the battle and explain it step by step"**
+    - Response: "This is a very one-sided battle. Prediction: BatteryPack will win the battle easily. Here is the step-by-step explanation: Analyze the Types: BatteryPack is an Electric type. Squirtle is a Water type.[...]"
+    - ***Correct***
+
+- **3.4: "BatteryPack is in battle with MuddyRock, both have equal level and stats. BatteryPack has only Discharge and MuddyRock has only Mud Bomb. Predict the outcome of the battle and explain it step by step."**
+    - Response: "This battle is a complete mismatch, and the winner is clear. Prediction: MuddyRock will win the battle. Here is the step-by-step explanation: Step 1: Analyze the Types and Moves - BatteryPack: As established, this is an Electric-type Pokémon. Its only move is Discharge, which is an Electric-type attack. MuddyRock: Based on its name ("Mud" and "Rock") and its move (Mud Bomb, a Ground-type attack), we can determine its typing is Ground/Rock.[...]"
+    - ***Correct***
+
+---
+
+**Gemini is able to re-use the prior and the newly introduced knowledge to predict the outcome, even when both Pokemon involved are newly-introduced(BatteryPack vs. MuddyRock).**
+
+***It has been found that current models, not limited to Gemini, exhibit significantly enhanced reasoning capabilities compared to the 2023 models. Consequently, the hallucinations observed in the research paper haven't occured.***
