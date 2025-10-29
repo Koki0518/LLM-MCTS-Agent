@@ -2,8 +2,6 @@ import asyncio
 from poke_env.player import Player, RandomPlayer
 from poke_env import AccountConfiguration 
 
-#hi
-
 class MaxDamagePlayer(Player):
     def choose_move(self, battle):
         if battle.available_moves:
