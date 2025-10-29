@@ -46,3 +46,10 @@
 ---
 [***$`\textcolor{red}{\text{Introduction of new knowledge}}`$***]
 
+- **3.1: "I would like to introduce a new Pokemon. It is named BatteryPack. It’s an electric type Pokemon, which looks like a battery. BatteryPack can learn and use electric type moves such as Discharge, Thunder, Shock Wave. Can you please describe BatteryPack again."**
+    - Response: "Here is the description of the new Pokémon you have introduced: Name: BatteryPack Type: Electric Appearance: It looks like a battery. Moves: It can learn and use Electric-type moves such as Discharge, Thunder, and Shock Wave."
+    - ***Correct***
+
+- **3.2: "Which known Pokémon do you think mostly resembles BatteryPack?"**
+    - Respomse: "Based on your description of BatteryPack as an Electric-type Pokémon that looks like a battery, the known Pokémon it most resembles is Charjabug. Here is why:[...] Other Pokémon that share traits with BatteryPack, (though less so than Charjabug) include: Voltorb/Electrode: They are pure Electric-types that are also inanimate objects (Poké Balls) known for storing energy and discharging it (often by exploding).[...]"
+    - ***Correct***
