@@ -9,6 +9,8 @@
     ```shell
     git clone https://github.com/smogon/pokemon-showdown.git
 
+    cd pokemon-showdown
+    
     npm install
     
     npm run build
