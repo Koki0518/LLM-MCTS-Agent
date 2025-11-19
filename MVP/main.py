@@ -20,7 +20,7 @@ async def main():
         battle_format="gen8randombattle",
     )
 
-    await max_damage_player.battle_against(random_player, n_battles=2)
+    await max_damage_player.battle_against(random_player, n_battles=100)
 
     print(
         "Max damage player won %d / 100 battles"
