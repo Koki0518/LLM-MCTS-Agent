@@ -5,8 +5,10 @@
     cd pokemon-showdown
     ```
 
-2.  **For the first time only, run the setup commands.**
+2.  **For the first time only, download Node.js and run the setup commands.**
     ```shell
+    Download Node.js - https://nodejs.org/en/download
+
     git clone https://github.com/smogon/pokemon-showdown.git
 
     cd pokemon-showdown
