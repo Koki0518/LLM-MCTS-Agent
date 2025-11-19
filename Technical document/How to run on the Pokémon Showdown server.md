@@ -11,6 +11,8 @@
 
     git clone https://github.com/smogon/pokemon-showdown.git
 
+    pip install poke-env
+    
     cd pokemon-showdown
     
     ```
