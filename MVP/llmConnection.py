@@ -3,7 +3,7 @@
 import os
 import google.generativeai as gen
 
-class llmConnection:
+class LLMConnection:
     def __init__(self, llm = 'gemini-2.5-pro'):
         self.model = None
         self.model_name = llm
