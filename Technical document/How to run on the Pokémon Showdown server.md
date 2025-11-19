@@ -13,9 +13,6 @@
 
     cd pokemon-showdown
     
-    npm install
-    
-    npm run build
     ```
 
 3.  **Start the server** (Keep this terminal window running)
