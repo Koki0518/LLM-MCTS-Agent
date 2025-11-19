@@ -20,6 +20,9 @@ class agent(Player):
             print(f"Initialisation failed: {e}")
             raise
     
-    def choose_move(self):
-        return self.choose_move
+    def choose_move(self, battle):
+        prompt = self.create_prompt(battle)
+        response = self.llm_conncection.generate_text(prompt)
+        if response:
     
+    def create_prompt(self, battle) -> str:
