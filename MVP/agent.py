@@ -3,7 +3,7 @@ from poke_env.player import Player
 from poke_env import AccountConfiguration
 
 try:
-    from LLMConnection import LLMConnection as llm_connection
+    from llmConnection import LLMConnection as llm_connection
 except ImportError:
     print("LLMConnection.py cannot be found.")
     exit()
