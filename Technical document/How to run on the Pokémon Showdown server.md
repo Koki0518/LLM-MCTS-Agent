@@ -7,7 +7,10 @@
 
 2.  **For the first time only, run the setup commands.**
     ```shell
+    git clone https://github.com/smogon/pokemon-showdown.git
+
     npm install
+    
     npm run build
     ```
 
