@@ -72,8 +72,8 @@ class agent(Player):
         {available_switches_info}
 
         Based on those information, Decide whether to attack or switch, and return only one of the following word: 
-        - If you decide to attack: attack
-        - If you decide to switch: switch
+        - If you decide to attack: "attack"
+        - If you decide to switch: "switch"
         """
         return prompt
     

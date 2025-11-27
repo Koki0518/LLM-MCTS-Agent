@@ -17,10 +17,10 @@ async def main():
         battle_format = "gen8randombattle"
     )
 
-    await llm_agent.battle_against(random_player, n_battles=100)
+    await llm_agent.battle_against(random_player, n_battles=5)
 
     print(
-        "Max damage player won %d / 100 battles"
+        "Max damage player won %d / 5 battles"
         % (llm_agent.n_won_battles)
     )
 

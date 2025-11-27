@@ -4,7 +4,7 @@ import os
 import google.generativeai as gen
 
 class LLMConnection:
-    def __init__(self, llm = 'gemini-2.5-pro'):
+    def __init__(self, llm = 'gemini-2.5-flash'):
         self.model = None
         self.model_name = llm
         #Read the key from the environment variable 'GEMINI_API_KEY'.
