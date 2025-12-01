@@ -4,11 +4,29 @@ import os
 import google.generativeai as gen
 
 class LLMConnection:
-    def __init__(self, llm = 'gemini-2.5-flash'):
+    def __init__(self, llm = 'gemini-2.5-flash-lite'):
         self.model = None
         self.model_name = llm
         #Read the key from the environment variable 'GEMINI_API_KEY'.
         api_key = os.environ.get('GEMINI_API_KEY')
+        self.safety_settings = [
+            {
+                "category": "HARM_CATEGORY_HARASSMENT",
+                "threshold": "BLOCK_NONE"
+            },
+            {
+                "category": "HARM_CATEGORY_HATE_SPEECH",
+                "threshold": "BLOCK_NONE"
+            },
+            {
+                "category": "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+                "threshold": "BLOCK_NONE"
+            },
+            {
+                "category": "HARM_CATEGORY_DANGEROUS_CONTENT",
+                "threshold": "BLOCK_NONE"
+            },
+        ]
         if api_key: 
             gen.configure(api_key = api_key)
             print("The Gemini API key configuration has been successfully completed")
@@ -28,7 +46,7 @@ class LLMConnection:
             print("model is not initialised")
             return None
         try:
-            response = self.model.generate_content(prompt)
+            response = self.model.generate_content(prompt, safety_settings=self.safety_settings)
             return response.text
         except Exception as e:
             print(f"API call error: {e}")

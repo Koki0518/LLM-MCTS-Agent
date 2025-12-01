@@ -5,6 +5,7 @@ from poke_env.player import RandomPlayer
 from poke_env import AccountConfiguration 
 from agent import agent
 
+
 async def main():
     my_bot_1_config = AccountConfiguration("KokiTestBot", None)
 

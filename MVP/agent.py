@@ -15,7 +15,7 @@ class agent(Player):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         try:
-            self.llm_agent = llm_connection(llm='gemini-2.5-flash')
+            self.llm_agent = llm_connection(llm='gemini-2.5-flash-lite')
             print("Initialisation successful.")
         except (ValueError, ConnectionError) as e:
             print(f"Initialisation failed: {e}")
@@ -24,14 +24,15 @@ class agent(Player):
     def choose_move(self, battle:Battle):
         prompt = self.create_prompt(battle)
         response = self.llm_agent.generate_text(prompt)
+        print(response)
         #Chooose Moves based on reponse 
         if response:
-            if "switch" in response.lower():
+            if "ACTION-SWITCH" in response:
                 if battle.available_switches:
                     return self.choose_random_move(battle)
                 else:
                     return self.choose_max_damage(battle)
-            if "attack" in response.lower():
+            if "ACTION-ATTACK" in response:
                 return self.choose_max_damage(battle)
         return self.choose_max_damage(battle)
     
@@ -62,8 +63,8 @@ class agent(Player):
         You're a pokemon trainer. Analyze the below information and determine the optimal actions to achieve victory in a pokemon battle.
 
         [Current situation]
-        Your pokemon: {active.species} (HP: {active.current_hp_fraction * 100:.1f}%, Status: {active.status.name if active.status else 'None'})
-        Opponment pokemon: {opponent.species} (HP: {opponent.current_hp_fraction * 100:.1f}%, Status: {opponent.status.name if opponent.status else 'None'})
+        Your pokemon: {active.species} (HP: {active.current_hp_fraction * 100:.1f}%)
+        Opponment pokemon: {opponent.species} (HP: {opponent.current_hp_fraction * 100:.1f}%)
 
         [Available moves]
         {available_moves_info}
@@ -71,9 +72,15 @@ class agent(Player):
         [Available switches]
         {available_switches_info}
 
-        Based on those information, Decide whether to attack or switch, and return only one of the following word: 
-        - If you decide to attack: "attack"
-        - If you decide to switch: "switch"
+        [Instructrion]
+        1. Think step-by-step about the strategy.
+        2. Then, respond your final decision in the exact format below:
+
+        If you decide to attack: 
+        ACTION-ATTACK
+
+        If you decide to switch:
+        ACTION-SWITCH
         """
         return prompt
     
