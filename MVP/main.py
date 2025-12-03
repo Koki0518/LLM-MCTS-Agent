@@ -80,11 +80,11 @@ class MaxDamagePlayer(Player):
 
 async def main():
     agent_config = AccountConfiguration("LLM_Fire_team", None)
-    opponent_config = AccountConfiguration("Water_team", None)
+    opponent_config = AccountConfiguration("Opponent_Fire_team", None)
 
     opponent_config = MaxDamagePlayer(
         battle_format = "gen8customgame",
-        team = Water_team,
+        team = Fire_team,
         account_configuration = opponent_config
     )
 
@@ -94,10 +94,10 @@ async def main():
         account_configuration = agent_config
     )
 
-    await llm_agent.battle_against(opponent_config, n_battles=5)
+    await llm_agent.battle_against(opponent_config, n_battles=2)
 
     print(
-        "LLM agent won %d / 5 battles"
+        "LLM agent won %d / 2 battles"
         % (llm_agent.n_won_battles)
     )
 

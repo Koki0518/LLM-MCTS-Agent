@@ -1,4 +1,5 @@
 import asyncio
+import time
 from poke_env.player import Player
 from poke_env.battle import Battle 
 from poke_env import AccountConfiguration
@@ -15,13 +16,15 @@ class agent(Player):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         try:
-            self.llm_agent = llm_connection(llm='gemini-2.5-flash-lite')
+            self.llm_agent = llm_connection(llm='gemini-2.5-flash')
             print("Initialisation successful.")
         except (ValueError, ConnectionError) as e:
             print(f"Initialisation failed: {e}")
             raise
     
     def choose_move(self, battle:Battle):
+        #To avoid API limits, wait 5 seconds
+        time.sleep(5)
         prompt = self.create_prompt(battle)
         response = self.llm_agent.generate_text(prompt)
         print(response)
