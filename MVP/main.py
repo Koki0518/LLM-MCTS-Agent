@@ -83,13 +83,13 @@ async def main():
     opponent_config = AccountConfiguration("Water_team", None)
 
     opponent_config = MaxDamagePlayer(
-        battle_format = "gen8randombattle",
+        battle_format = "gen8customgame",
         team = Water_team,
         account_configuration = opponent_config
     )
 
     llm_agent = agent(
-        battle_format = "gen8randombattle",
+        battle_format = "gen8customgame",
         team = Fire_team,
         account_configuration = agent_config
     )
