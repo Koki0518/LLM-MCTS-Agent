@@ -52,17 +52,3 @@ class LLMConnection:
             print(f"API call error: {e}")
             print("Verify that the API key is correct and that the environment variables are set")
             return None
-'''
-#Test
-if __name__ == '__main__':
-    try:
-        my_agent = agent(llm = 'gemini-2.5-flash')
-        test_prompt = "Hello. Where is the University of Essex?"
-        response_text = my_agent.generate_text(test_prompt)
-        if response_text:
-            print(response_text)
-        else:
-            print("Failed to get a response")
-    except (ValueError, ConnectionError) as e:
-        print(f"Failed to initialise agent: {e}")
-'''
