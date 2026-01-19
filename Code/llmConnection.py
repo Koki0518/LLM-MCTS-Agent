@@ -1,5 +1,5 @@
 #An interface class for managing connections to the LLM.
-
+import time
 import os
 import google.generativeai as gen
 
@@ -45,10 +45,18 @@ class LLMConnection:
         if not self.model:
             print("model is not initialised")
             return None
-        try:
-            response = self.model.generate_content(prompt, safety_settings=self.safety_settings)
-            return response.text
-        except Exception as e:
-            print(f"API call error: {e}")
-            print("Verify that the API key is correct and that the environment variables are set")
-            return None
+        max_retries = 3
+        retry_delay = 20
+        for attempt in range(max_retries):         
+            try:
+                response = self.model.generate_content(prompt, safety_settings=self.safety_settings)
+                return response.text
+            except Exception as e:
+                if "429" in str(e):
+                    time.sleep(retry_delay)
+                else:
+                    print(f"API call error: {e}")
+                    print("Verify that the API key is correct and that the environment variables are set")
+                    return None
+        print("Max retries exceeded. Failed to generate text.")
+        return None

@@ -23,19 +23,14 @@ class agent(Player):
             raise
     
     def choose_move(self, battle:Battle):
-        #To avoid API limits, wait 5 seconds
-        time.sleep(5)
         prompt = self.create_prompt(battle)
         response = self.llm_agent.generate_text(prompt)
-        print(response)
         #Chooose Moves based on reponse 
         if response:
-            if "ACTION-SWITCH" in response:
-                if battle.available_switches:
-                    return self.choose_random_move(battle)
-                else:
-                    return self.choose_max_damage(battle)
-            if "ACTION-ATTACK" in response:
+            decision = response.strip()
+            if decision == "ACTION-SWITCH" and battle.available_switches:
+                return self.choose_random_move(battle)
+            if decision == "ACTION-ATTACK":
                 return self.choose_max_damage(battle)
         return self.choose_max_damage(battle)
     
@@ -63,7 +58,8 @@ class agent(Player):
             available_switches_info += "- None"
         
         prompt = f"""
-        You're a pokemon trainer. Analyze the below information and determine the optimal actions to achieve victory in a pokemon battle.
+        You're a pokemon trainer. 
+        Based on the information below, choose the optimal actions to achieve victory in a pokemon battle.
 
         [Current situation]
         Your pokemon: {active.species} (HP: {active.current_hp_fraction * 100:.1f}%)
@@ -76,13 +72,9 @@ class agent(Player):
         {available_switches_info}
 
         [Instructrion]
-        1. Think step-by-step about the strategy.
-        2. Then, respond your final decision in the exact format below:
-
-        If you decide to attack: 
+        Decide the optimal action.
+        Respond ONLY with one of the following:
         ACTION-ATTACK
-
-        If you decide to switch:
         ACTION-SWITCH
         """
         return prompt
