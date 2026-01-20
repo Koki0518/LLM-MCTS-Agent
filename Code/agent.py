@@ -16,7 +16,7 @@ class agent(Player):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         try:
-            self.llm_agent = llm_connection(llm='gemini-2.5-flash')
+            self.llm_agent = llm_connection()
             print("Initialisation successful.")
         except (ValueError, ConnectionError) as e:
             print(f"Initialisation failed: {e}")
@@ -58,8 +58,7 @@ class agent(Player):
             available_switches_info += "- None"
         
         prompt = f"""
-        You're a pokemon trainer. 
-        Based on the information below, choose the optimal actions to achieve victory in a pokemon battle.
+        You're a pokemon trainer. Analyze the below information and determine the optimal actions to achieve victory in a pokemon battle.
 
         [Current situation]
         Your pokemon: {active.species} (HP: {active.current_hp_fraction * 100:.1f}%)
@@ -72,9 +71,13 @@ class agent(Player):
         {available_switches_info}
 
         [Instructrion]
-        Decide the optimal action.
-        Respond ONLY with one of the following:
+        1. Think step-by-step about the strategy.
+        2. Then, respond your final decision in the exact format below:
+
+        If you decide to attack: 
         ACTION-ATTACK
+
+        If you decide to switch:
         ACTION-SWITCH
         """
         return prompt
