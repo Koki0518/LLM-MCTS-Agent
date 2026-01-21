@@ -57,28 +57,43 @@ class agent(Player):
         else:
             available_switches_info += "- None"
         
+        #IBM Style
         prompt = f"""
-        You're a pokemon trainer. Analyze the below information and determine the optimal actions to achieve victory in a pokemon battle.
+        
+        You are a strategic Pokemon battle AI. Your task is to analyze the battle state and output the optimal move.
 
-        [Current situation]
-        Your pokemon: {active.species} (HP: {active.current_hp_fraction * 100:.1f}%)
-        Opponment pokemon: {opponent.species} (HP: {opponent.current_hp_fraction * 100:.1f}%)
+        IMPORTANT:
+        - Output MUST be a single valid JSON object
+        - Do NOT include explanations outside JSON
+        - Do NOT use markdown
 
-        [Available moves]
-        {available_moves_info}
+        {{
+            "task": "pokemon_battle_analysis",
+            "description": "Analyse the current battle state based on type matchups and stats, then decide the optimal move.",
+            
+            "input_data": {{
+                "your_pokemon": "{active.species} (HP: {active.current_hp_fraction * 100:.1f}%)",
+                "opponent_pokemon": "{opponent.species} (HP: {opponent.current_hp_fraction * 100:.1f}%)",
+                "available_moves": [
+                    "{available_moves_info}" 
+                ],
+                "available_switches": [
+                    "{available_switches_info}"
+                ]
+            }},
 
-        [Available switches]
-        {available_switches_info}
-
-        [Instructrion]
-        1. Think step-by-step about the strategy.
-        2. Then, respond your final decision in the exact format below:
-
-        If you decide to attack: 
-        ACTION-ATTACK
-
-        If you decide to switch:
-        ACTION-SWITCH
+            "output_requirements": {{
+                "schema": {{
+                    "reasoning": "string (Explain your strategy step-by-step, considering type effectiveness and risks)",
+                    "action": "string (Must be exactly 'attack' or 'switch')",
+                    "target": "string (The exact move ID (lowercase, e.g., 'protect') or the pokemon species to switch to)" 
+                }},
+                "constraints": {{
+                    "output_format": "JSON",
+                    "include_reasoning": true
+                }}
+            }}
+        }}
         """
         return prompt
     
