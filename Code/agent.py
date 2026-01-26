@@ -1,5 +1,4 @@
-import asyncio
-import time
+import json
 from poke_env.player import Player
 from poke_env.battle import Battle 
 from poke_env import AccountConfiguration
@@ -27,13 +26,53 @@ class agent(Player):
         response = self.llm_agent.generate_text(prompt)
         #Chooose Moves based on reponse 
         if response:
-            decision = response.strip()
-            if decision == "ACTION-SWITCH" and battle.available_switches:
-                return self.choose_random_move(battle)
-            if decision == "ACTION-ATTACK":
-                return self.choose_max_damage(battle)
-        return self.choose_max_damage(battle)
-    
+            try:
+                #Remove Markdown
+                clean_text = response.replace("```json", "").replace("``` ", "").strip()
+                decision = json.loads(clean_text)
+                reasoning = decision.get("reasoning")
+                if reasoning:
+                    print(f"\n[LLM Reasoning]: {reasoning}")
+                action = decision.get("action")
+                move_map = {self.normalize(i.id): i for i in battle.available_moves}
+                switch_map = {self.normalize(s.species): s for s in battle.available_switches}
+                #Attack
+                if action == "attack":
+                    attack_info = decision.get("attack", {})
+                    if attack_info is None: attack_info = {}
+                    move_id = attack_info.get("move_id")
+                    if move_id:
+                        target_move = move_map.get(self.normalize(move_id))
+                        if target_move:
+                            print(f"[Action]: Attack with {target_move.id}")
+                            return self.create_order(target_move)
+                        else:
+                            print(f"Move '{move_id}' not found in available moves")
+                    return self.choose_max_damage(battle)
+                #Switch
+                elif action == "switch":
+                    switch_info = decision.get("switch", {})
+                    if switch_info is None: switch_info = {}
+                    pokemon_name = switch_info.get("pokemon")
+                    if pokemon_name:
+                        target_pokemon = switch_map.get(self.normalize(pokemon_name))
+                        if target_pokemon:
+                            print(f"[Action]: Switch to {pokemon_name}")
+                            return self.create_order(target_pokemon)
+                        else:
+                            print(f"Pokemon '{pokemon_name}' not found in switches")
+                    return self.choose_random_move(battle)
+
+            except json.JSONDecodeError as e:
+                print(f"JSON Decode Error: {e}")
+            except Exception as e:
+                print(f"Unexpected Error: {e}")
+        return self.choose_max_damage(battle)    
+
+    # Helper method to normalize strings (removing spaces, dashes, lowercase)               
+    def normalize(self, s: str) -> str:
+        return s.lower().replace("-", "").replace(" ", "")
+
     def create_prompt(self, battle:Battle) -> str:
         active = battle.active_pokemon
         opponent = battle.opponent_active_pokemon
@@ -85,8 +124,13 @@ class agent(Player):
             "output_requirements": {{
                 "schema": {{
                     "reasoning": "string (Explain your strategy step-by-step, considering type effectiveness and risks)",
-                    "action": "string (Must be exactly 'attack' or 'switch')",
-                    "target": "string (The exact move ID (lowercase, e.g., 'protect') or the pokemon species to switch to)" 
+                    "action": "attack | switch",
+                    "attack": {{
+                        "move_id":"string | null"
+                    }},
+                    "switch":{{
+                        "pokemon":"string | null"
+                    }}
                 }},
                 "constraints": {{
                     "output_format": "JSON",
