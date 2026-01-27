@@ -1,62 +1,41 @@
 #An interface class for managing connections to the LLM.
-import time
 import os
-import google.generativeai as gen
+import json
+from llama_cpp import Llama
 
 class LLMConnection:
-    def __init__(self, llm = 'gemini-2.5-flash'):
-        self.model = None
-        self.model_name = llm
-        #Read the key from the environment variable 'GEMINI_API_KEY'.
-        api_key = os.environ.get('GEMINI_API_KEY')
-        self.safety_settings = [
-            {
-                "category": "HARM_CATEGORY_HARASSMENT",
-                "threshold": "BLOCK_NONE"
-            },
-            {
-                "category": "HARM_CATEGORY_HATE_SPEECH",
-                "threshold": "BLOCK_NONE"
-            },
-            {
-                "category": "HARM_CATEGORY_SEXUALLY_EXPLICIT",
-                "threshold": "BLOCK_NONE"
-            },
-            {
-                "category": "HARM_CATEGORY_DANGEROUS_CONTENT",
-                "threshold": "BLOCK_NONE"
-            },
-        ]
-        if api_key: 
-            gen.configure(api_key = api_key)
-            print("The Gemini API key configuration has been successfully completed")
-            try:
-                self.model = gen.GenerativeModel(self.model_name) 
-                print(f"'{self.model_name}' is configured")
-            except Exception as e:
-                print(f"Model initialisation error: {e}")
-                print(f"Failed to configure '{self.model_name}'")
-                raise ConnectionError(f"Failed to configure'{self.model_name}'")
-        else:
-            print("Error: The environment variable 'GEMINI_API_KEY' was not found")
-            raise ValueError("GEMINI_API_KEY environment variables not set")
-        
+    def __init__(self, gemma_folder="Gemma", llm_path = 'gemma-3-4b-it-q4_0.gguf'):
+        self.llm_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), gemma_folder, llm_path)
+        if not os.path.exists(self.llm_path):
+            raise FileNotFoundError(f"{self.llm_path} is not found")
+        print(f"Using Local Model from {self.llm_path}")
+        try:
+            self.llm = Llama(
+                model_path=self.llm_path,
+                n_gpu_layers=-1,
+                n_ctx=4096,
+                verbose=False
+            )
+            print("Gemma successfully loaded")
+        except Exception as e:
+            print(f"Failed to load Gemma: {e}")
+            raise
+
     def generate_text(self, prompt: str) -> str|None: #Return str or None
-        if not self.model:
+        if not self.llm:
             print("model is not initialised")
+            return None        
+        try:
+            response = self.llm.create_chat_completion(
+                messages=[
+                    {"role":"user", "content": prompt}
+                ],
+                response_format={"type": "json_object"},
+                temperature=0.2,
+                max_tokens=1000
+            )
+            return response['choices'][0]['message']['content']
+        
+        except Exception as e:
+            print(f"Error: {e}")
             return None
-        max_retries = 3
-        retry_delay = 20
-        for attempt in range(max_retries):         
-            try:
-                response = self.model.generate_content(prompt, safety_settings=self.safety_settings)
-                return response.text
-            except Exception as e:
-                if "429" in str(e):
-                    time.sleep(retry_delay)
-                else:
-                    print(f"API call error: {e}")
-                    print("Verify that the API key is correct and that the environment variables are set")
-                    return None
-        print("Max retries exceeded. Failed to generate text.")
-        return None
