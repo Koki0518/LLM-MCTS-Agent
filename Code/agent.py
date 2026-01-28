@@ -24,12 +24,15 @@ class agent(Player):
     def choose_move(self, battle:Battle):
         prompt = self.create_prompt(battle)
         response = self.llm_agent.generate_text(prompt)
+        #print(f"\n[DEBUG] Raw LLM Response: {response}")
         #Chooose Moves based on reponse 
         if response:
             try:
                 #Remove Markdown
                 clean_text = response.replace("```json", "").replace("``` ", "").strip()
                 decision = json.loads(clean_text)
+                if "output" in decision:
+                    decision = decision["output"]
                 reasoning = decision.get("reasoning")
                 if reasoning:
                     print(f"\n[LLM Reasoning]: {reasoning}")
