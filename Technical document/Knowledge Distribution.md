@@ -1,4 +1,4 @@
-# Knowledge Distribution
+# Knowledge Distillation
 
 - I initially considered using ChatGPT and other models, 
 but given the OpenAI terms and conditions that restrict use 
