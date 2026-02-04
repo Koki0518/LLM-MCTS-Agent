@@ -1,0 +1,4 @@
+# Knowledge Distribution
+
+- We initially considered using ChatGPT and other models, but given the OpenAI terms and conditions that restrict use of competing models, we decided to use Google Gemini, which has a clean license and a highly compatible model structure, 
+as the training model and will use it to distill knowledge into Gemma.
