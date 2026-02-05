@@ -10,4 +10,4 @@ knowledge into Gemma.
 
 ## Learn basic rules such as type compatibility, weather, and characteristics.
 - Since the Poke env already contains data on type compatibility, weather, 
-and characteristics, we will use that. Based on that, we will calculate type compatibility and have Gemma learn it.
+and characteristics, I will use that. Based on that, I will calculate type compatibility and have Gemma learn it.
