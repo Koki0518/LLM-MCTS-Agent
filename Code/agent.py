@@ -26,11 +26,10 @@ class agent(Player):
     def calculate_type_effectiveness(self, move, opponent_pokemon)->float:
         if move.category.name == "STATUS":
             return 1.0
-        opponent_type = opponent_pokemon.types
-        if not opponent_type:
+        if opponent_pokemon is None or not opponent_pokemon.types:
             return 1.0
         multiplier = 1.0
-        for type in opponent_type:
+        for type in opponent_pokemon.types:
             multiplier *= move.type.damage_multiplier( #Returns the damage multiplier associated with a given type or move on this pokemon
                 type,
                 self.gen_data.type_chart
@@ -95,6 +94,10 @@ class agent(Player):
     def create_prompt(self, battle:Battle) -> str:
         active = battle.active_pokemon
         opponent = battle.opponent_active_pokemon
+        if opponent:
+            opponent_pokemon_info = f"{opponent.species} (HP: {opponent.current_hp_fraction * 100:.1f}%)"
+        else:
+            opponent_pokemon_info = "Unknown"
         #Weather information
         weather_info = battle.weather.name if battle.weather else "None"
         #Field information
@@ -156,7 +159,11 @@ class agent(Player):
             
             "input_data": {{
                 "your_pokemon": "{active.species} (HP: {active.current_hp_fraction * 100:.1f}%)",
-                "opponent_pokemon": "{opponent.species} (HP: {opponent.current_hp_fraction * 100:.1f}%)",
+                "opponent_pokemon": "{opponent_pokemon_info}",
+                "battle_condition":{{
+                    "weather": "{weather_info}",
+                    "field": "{field_info}"
+                }},
                 "available_moves": [
                     "{available_moves_info}" 
                 ],
