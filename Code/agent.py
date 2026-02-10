@@ -2,6 +2,7 @@ import json
 from poke_env.player import Player
 from poke_env.battle import Battle 
 from poke_env import AccountConfiguration
+from poke_env.data import GenData
 
 try:
     from llmConnection import LLMConnection as llm_connection
@@ -16,11 +17,26 @@ class agent(Player):
         super().__init__(*args, **kwargs)
         try:
             self.llm_agent = llm_connection()
+            self.gen_data = GenData.from_gen(8)
             print("Initialisation successful.")
         except (ValueError, ConnectionError) as e:
             print(f"Initialisation failed: {e}")
             raise
     
+    def calculate_type_effectiveness(self, move, opponent_pokemon)->float:
+        if move.category.name == "STATUS":
+            return 1.0
+        opponent_type = opponent_pokemon.types
+        if not opponent_type:
+            return 1.0
+        multiplier = 1.0
+        for type in opponent_type:
+            multiplier *= move.type.damage_multiplier( #Returns the damage multiplier associated with a given type or move on this pokemon
+                type,
+                self.gen_data.type_chart
+            ) 
+        return multiplier
+
     def choose_move(self, battle:Battle):
         prompt = self.create_prompt(battle)
         response = self.llm_agent.generate_text(prompt)
@@ -79,14 +95,39 @@ class agent(Player):
     def create_prompt(self, battle:Battle) -> str:
         active = battle.active_pokemon
         opponent = battle.opponent_active_pokemon
+        #Weather information
+        weather_info = battle.weather.name if battle.weather else "None"
+        #Field information
+        field_info = battle.fields if battle.fields else "None"
         available_moves_info = ""
         if battle.available_moves:
-            available_moves_info += "\n".join(
-                [
-                    f"- {move.id} (Type: {move.type.name}, BP: {move.base_power}, Acc: {move.accuracy}, PP: {move.current_pp}/{move.max_pp}, Cat: {move.category.name})"
-                    for move in battle.available_moves               
-                ]
-            )
+            move_descriptions = []
+            for move in battle.available_moves:
+                effectiveness = self.calculate_type_effectiveness(move, opponent)
+                effectiveness_text = ""
+                if effectiveness >= 2.0:
+                    effectiveness_text = f"[Super-effective (x{effectiveness})]"
+                elif effectiveness == 0.0:
+                    effectiveness_text = f"[No effect (x{effectiveness})]"
+                elif effectiveness <=  0.5:
+                    effectiveness_text = f"[Not very effective (x{effectiveness})]"
+                else:
+                    effectiveness_text = f"[Normal (x{effectiveness})]"
+                #STAB: If a Pokémon uses a damaging move that has the same type as one of that Pokémon's types, the move's damage is increased by ×1.5
+                stab = 1.5 if move.type in active.types else 1.0
+                real_power = int(move.base_power * stab)   
+                desc = (
+                    f"- {move.id} ("
+                    f" Type: {move.type.name}, "
+                    f" BP: {move.base_power}, "
+                    f" Real Power: {real_power}, "
+                    f" Acc: {move.accuracy}, "
+                    f" PP: {move.current_pp}/{move.max_pp}, " 
+                    f" Cat: {move.category.name}, " 
+                    f" Effectiveness: {effectiveness_text})"
+                )       
+                move_descriptions.append(desc)
+            available_moves_info = "\n".join(move_descriptions)
         else:
             available_moves_info += "- None (Must switch or use an item)"
 
