@@ -117,11 +117,11 @@ class agent(Player):
                 effectiveness = self.calculate_type_effectiveness(move, opponent)
                 effectiveness_text = ""
                 if effectiveness >= 2.0:
-                    effectiveness_text = f"[SUPER-EFFECTIVE (x{effectiveness})]"
+                    effectiveness_text = f"[EXCELLENT / SUPER-EFFECTIVE (x{effectiveness})]"
                 elif effectiveness == 0.0:
-                    effectiveness_text = f"[NO EFFECT (x{effectiveness})]"
+                    effectiveness_text = f"[USELESS / NO EFFECT (x0)]"
                 elif effectiveness <=  0.5:
-                    effectiveness_text = f"[NOT VERY EFFECTIVE (x{effectiveness})]"
+                    effectiveness_text = f"[BAD / RESISTED (x{effectiveness})]"
                 else:
                     effectiveness_text = f"[Normal (x{effectiveness})]"
                 #STAB: If a Pokémon uses a damaging move that has the same type as one of that Pokémon's types, the move's damage is increased by ×1.5
@@ -161,14 +161,15 @@ class agent(Player):
             - Do NOT include explanations outside JSON
             - Do NOT use markdown
 
-        [CRITICAL RULES]
-        1. TRUST THE DATA: I have pre-calculated the type effectiveness for you.
-            - If the data says "NOT EFFECTIVE (x0.5)", you MUST accept that it is weak.
-            - Do NOT rely on your internal memory for type matchups.
-            - Fire resists Fire (0.5x). Water resists Water (0.5x).
-        2. STRATEGY: 
-            - Pick moves marked "SUPER-EFFECTIVE" or with high "RealPower".
-            - Do NOT use "NOT EFFECTIVE" moves unless it is the only option.
+        [CRITICAL INSTRUCTIONS]
+        1. LOOK AT THE "Effectiveness" FIELD for each move.
+            - If it says "BAD" or "RESISTED", DO NOT USE THAT MOVE.
+            - If it says "EXCELLENT", PRIORTIZE THAT MOVE.
+        2. TYPE MATCHUP RULES (OVERRIDE YOUR MEMORY):
+            - FIRE vs FIRE = BAD (x0.5)
+            - WATER vs WATER = BAD (x0.5)
+            - GRASS vs GRASS = BAD (x0.5)
+            - ELECTRIC vs GROUND = USELESS (x0)
 
         {{
             "task": "pokemon_battle_analysis",
