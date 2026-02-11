@@ -29,10 +29,10 @@ class agent(Player):
         if opponent_pokemon is None or not opponent_pokemon.types:
             return 1.0
         multiplier = 1.0
-        for type in opponent_pokemon.types:
+        for def_type in opponent_pokemon.types:
             multiplier *= move.type.damage_multiplier( #Returns the damage multiplier associated with a given type or move on this pokemon
-                type,
-                self.gen_data.type_chart
+                def_type,
+                type_chart = self.gen_data.type_chart
             ) 
         return multiplier
 
@@ -56,9 +56,12 @@ class agent(Player):
                 switch_map = {self.normalize(s.species): s for s in battle.available_switches}
                 #Attack
                 if action == "attack":
-                    attack_info = decision.get("attack", {})
-                    if attack_info is None: attack_info = {}
-                    move_id = attack_info.get("move_id")
+                    attack_info = decision.get("attack")
+                    move_id = None
+                    if isinstance(attack_info, dict):
+                        move_id = attack_info.get("move_id")
+                    elif isinstance(attack_info, str):
+                        move_id = attack_info
                     if move_id:
                         target_move = move_map.get(self.normalize(move_id))
                         if target_move:
@@ -69,9 +72,12 @@ class agent(Player):
                     return self.choose_max_damage(battle)
                 #Switch
                 elif action == "switch":
-                    switch_info = decision.get("switch", {})
-                    if switch_info is None: switch_info = {}
-                    pokemon_name = switch_info.get("pokemon")
+                    switch_info = decision.get("switch")
+                    pokemon_name = None
+                    if isinstance(switch_info, dict):
+                        pokemon_name = switch_info.get("pokemon")
+                    elif isinstance(switch_info, str):
+                        pokemon_name = switch_info
                     if pokemon_name:
                         target_pokemon = switch_map.get(self.normalize(pokemon_name))
                         if target_pokemon:
@@ -96,6 +102,8 @@ class agent(Player):
         opponent = battle.opponent_active_pokemon
         if opponent:
             opponent_pokemon_info = f"{opponent.species} (HP: {opponent.current_hp_fraction * 100:.1f}%)"
+            opponent_types = "/".join([t.name for t in opponent.types])
+            opponent_pokemon_info += f" [Type: {opponent_types}]"
         else:
             opponent_pokemon_info = "Unknown"
         #Weather information
@@ -109,11 +117,11 @@ class agent(Player):
                 effectiveness = self.calculate_type_effectiveness(move, opponent)
                 effectiveness_text = ""
                 if effectiveness >= 2.0:
-                    effectiveness_text = f"[Super-effective (x{effectiveness})]"
+                    effectiveness_text = f"[SUPER-EFFECTIVE (x{effectiveness})]"
                 elif effectiveness == 0.0:
-                    effectiveness_text = f"[No effect (x{effectiveness})]"
+                    effectiveness_text = f"[NO EFFECT (x{effectiveness})]"
                 elif effectiveness <=  0.5:
-                    effectiveness_text = f"[Not very effective (x{effectiveness})]"
+                    effectiveness_text = f"[NOT VERY EFFECTIVE (x{effectiveness})]"
                 else:
                     effectiveness_text = f"[Normal (x{effectiveness})]"
                 #STAB: If a Pokémon uses a damaging move that has the same type as one of that Pokémon's types, the move's damage is increased by ×1.5
@@ -122,8 +130,8 @@ class agent(Player):
                 desc = (
                     f"- {move.id} ("
                     f" Type: {move.type.name}, "
-                    f" BP: {move.base_power}, "
                     f" Real Power: {real_power}, "
+                    f" BP: {move.base_power}, "
                     f" Acc: {move.accuracy}, "
                     f" PP: {move.current_pp}/{move.max_pp}, " 
                     f" Cat: {move.category.name}, " 
@@ -149,9 +157,18 @@ class agent(Player):
         You are a strategic Pokemon battle AI. Your task is to analyze the battle state and output the optimal move.
 
         IMPORTANT:
-        - Output MUST be a single valid JSON object
-        - Do NOT include explanations outside JSON
-        - Do NOT use markdown
+            - Output MUST be a single valid JSON object
+            - Do NOT include explanations outside JSON
+            - Do NOT use markdown
+
+        [CRITICAL RULES]
+        1. TRUST THE DATA: I have pre-calculated the type effectiveness for you.
+            - If the data says "NOT EFFECTIVE (x0.5)", you MUST accept that it is weak.
+            - Do NOT rely on your internal memory for type matchups.
+            - Fire resists Fire (0.5x). Water resists Water (0.5x).
+        2. STRATEGY: 
+            - Pick moves marked "SUPER-EFFECTIVE" or with high "RealPower".
+            - Do NOT use "NOT EFFECTIVE" moves unless it is the only option.
 
         {{
             "task": "pokemon_battle_analysis",
