@@ -101,9 +101,7 @@ class agent(Player):
         active = battle.active_pokemon
         opponent = battle.opponent_active_pokemon
         if opponent:
-            opponent_pokemon_info = f"{opponent.species} (HP: {opponent.current_hp_fraction * 100:.1f}%)"
-            opponent_types = "/".join([t.name for t in opponent.types])
-            opponent_pokemon_info += f" [Type: {opponent_types}]"
+            opponent_pokemon_info = f"Opponent_pokemon (HP: {opponent.current_hp_fraction * 100:.1f}%)"
         else:
             opponent_pokemon_info = "Unknown"
         #Weather information
@@ -121,7 +119,7 @@ class agent(Player):
                 elif effectiveness == 0.0:
                     effectiveness_text = f"[USELESS / NO EFFECT (x0)]"
                 elif effectiveness <=  0.5:
-                    effectiveness_text = f"[BAD / RESISTED (x{effectiveness})]"
+                    effectiveness_text = f"[BAD / NOT VERY EFFECTIVE (x{effectiveness})]"
                 else:
                     effectiveness_text = f"[Normal (x{effectiveness})]"
                 #STAB: If a Pokémon uses a damaging move that has the same type as one of that Pokémon's types, the move's damage is increased by ×1.5
@@ -129,9 +127,7 @@ class agent(Player):
                 real_power = int(move.base_power * stab)   
                 desc = (
                     f"- {move.id} ("
-                    f" Type: {move.type.name}, "
-                    f" Real Power: {real_power}, "
-                    f" BP: {move.base_power}, "
+                    f" Power: {real_power}, "
                     f" Acc: {move.accuracy}, "
                     f" PP: {move.current_pp}/{move.max_pp}, " 
                     f" Cat: {move.category.name}, " 
@@ -162,14 +158,12 @@ class agent(Player):
             - Do NOT use markdown
 
         [CRITICAL INSTRUCTIONS]
-        1. LOOK AT THE "Effectiveness" FIELD for each move.
-            - If it says "BAD" or "RESISTED", DO NOT USE THAT MOVE.
-            - If it says "EXCELLENT", PRIORTIZE THAT MOVE.
-        2. TYPE MATCHUP RULES (OVERRIDE YOUR MEMORY):
-            - FIRE vs FIRE = BAD (x0.5)
-            - WATER vs WATER = BAD (x0.5)
-            - GRASS vs GRASS = BAD (x0.5)
-            - ELECTRIC vs GROUND = USELESS (x0)
+        1. DO NOT USE EXTERNAL KNOWLEDGE. Ignore Pokemon types (e.g. Fire, Water).
+        2. ONLY LOOK AT "Effectiveness" and "Power".
+        3. LOOK AT THE "Effectiveness" FIELD for each move.
+            - If it says "USELESS" or "NO EFFECT", DO NOT USE THAT MOVE.
+            - If it says "BAD" or "NOT VERY EFFECTIVE", AVOID USING THEM AS MUCH AS POSSIBLE AND PRIORITISE "EXCELLENT" or "SUPER-EFFECTIVE" MOVES.
+            - If it says "EXCELLENT" or "SUPER-EFFECTIVE", PRIORTIZE THAT MOVE.
 
         {{
             "task": "pokemon_battle_analysis",
