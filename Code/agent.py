@@ -35,6 +35,29 @@ class agent(Player):
                 type_chart = self.gen_data.type_chart
             ) 
         return multiplier
+    
+    
+    def calculate_switch_advantages(self, my_pokemon, opponent_pokemon) -> str:
+        if not opponent_pokemon or not opponent_pokemon.types:
+            return "Neutral"
+        #Since Pokemon can have a maximum of two types, I need to calculate the compatibility of both types against the opponent's type
+        pokemon_type_multiplier = 0.0
+        for my_type in my_pokemon.types:
+            multiplier = 1.0
+            for def_type in opponent_pokemon.types:
+                multiplier *= my_type.damage_multiplier(
+                    def_type,
+                    type_chart = self.gen_data.type_chart
+                )
+                if multiplier > pokemon_type_multiplier:
+                    pokemon_type_multiplier = multiplier
+        if pokemon_type_multiplier >= 2.0:
+                    return f"[EXCELLENT / My type is SUPER-EFFECTIVE (x{pokemon_type_multiplier})]"
+        elif pokemon_type_multiplier <=  0.5:
+            return f"[BAD / My type is NOT VERY EFFECTIVE (x{pokemon_type_multiplier})]"
+        else:
+            return "Neutral"
+
 
     def choose_move(self, battle:Battle):
         prompt = self.create_prompt(battle)
@@ -140,10 +163,17 @@ class agent(Player):
 
         available_switches_info = ""
         if battle.available_switches:
-            available_switches_info += "\n".join(
-                  [f"- {pkmn.species} (HP: {pkmn.current_hp_fraction * 100:.1f}%, Status: {pkmn.status.name if pkmn.status else 'None'})"
-                   for pkmn in battle.available_switches]
-              )
+            available_switches = []
+            for pkmn in battle.available_switches:
+                switch_advantage_score = self.calculate_switch_advantages(pkmn, opponent)
+                info = (
+                    f"- {pkmn.species} ("
+                    f" HP: {pkmn.current_hp_fraction * 100:.1f}%, "
+                    f" Switch Advantage: {switch_advantage_score}"
+                    f")"
+                )
+                available_switches.append(info)
+            available_switches_info = "\n".join(available_switches)
         else:
             available_switches_info += "- None"
         
@@ -159,11 +189,12 @@ class agent(Player):
 
         [CRITICAL INSTRUCTIONS]
         1. DO NOT USE EXTERNAL KNOWLEDGE. Ignore Pokemon types (e.g. Fire, Water).
-        2. ONLY LOOK AT "Effectiveness" and "Power".
-        3. LOOK AT THE "Effectiveness" FIELD for each move.
-            - If it says "USELESS" or "NO EFFECT", DO NOT USE THAT MOVE.
-            - If it says "BAD" or "NOT VERY EFFECTIVE", AVOID USING THEM AS MUCH AS POSSIBLE AND PRIORITISE "EXCELLENT" or "SUPER-EFFECTIVE" MOVES.
-            - If it says "EXCELLENT" or "SUPER-EFFECTIVE", PRIORTIZE THAT MOVE.
+        2. ONLY LOOK AT "Effectiveness" and "Switch Advantage".
+        3. SELECTION LOGIC (ATTACK vs SWITCH):
+            - STEP 1: Check your "available_moves". If you have a move with "EXCELLENT" or "Normal" Effectiveness, YOU MUST ATTACK. Do NOT switch.
+            - STEP 2: If ALL your available moves are "BAD" or "USELESS", you are at a disadvantage. Now check your "available_switches".
+            - STEP 3: If a reserve Pokemon has an "EXCELLENT" Switch Advantage, YOU MUST SWITCH to that Pokemon to gain an advantage.
+            - STEP 4: If no reserve Pokemon has an "EXCELLENT" advantage, stay and ATTACK with the highest "Power" move that is not "USELESS".
 
         {{
             "task": "pokemon_battle_analysis",
