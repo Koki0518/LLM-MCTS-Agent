@@ -1,6 +1,6 @@
 # Knowledge Distillation
 
-## Synthetic Data Generation
+## Synthetic Data Generation -> Probably don't use
 - I initially considered using ChatGPT and other models, 
 but given the OpenAI terms and conditions that restrict use 
 of competing models, I decided to use Google Gemini, 
