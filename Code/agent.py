@@ -1,4 +1,5 @@
 import json
+import asyncio
 from poke_env.player import Player
 from poke_env.battle import Battle 
 from poke_env import AccountConfiguration
@@ -59,9 +60,9 @@ class agent(Player):
             return "Neutral"
 
 
-    def choose_move(self, battle:Battle):
+    async def choose_move(self, battle:Battle):
         prompt = self.create_prompt(battle)
-        response = self.llm_agent.generate_text(prompt)
+        response = await asyncio.to_thread(self.llm_agent.generate_text, prompt)
         #print(f"\n[DEBUG] Raw LLM Response: {response}")
         #Chooose Moves based on reponse 
         if response:
