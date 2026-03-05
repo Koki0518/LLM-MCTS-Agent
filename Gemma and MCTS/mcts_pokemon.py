@@ -1,6 +1,6 @@
 from mcts_simple import *
 
-class mcts:
+class mcts_pokemon(Game):
     def __init__(self, my_active, opp_active, my_hp, opp_hp, my_moves, opp_moves, my_switches, opp_switches):
         self.my_active = my_active
         self.opp_active = opp_active
@@ -23,7 +23,7 @@ class mcts:
         RETURNS:
             Current state of the game
         """
-        return f"MYHP:{self.my_hp}_OPPHP:{self.opp_hp}_Turn:{self.current_player}"
+        return f"MYHP:{self.my_hp}_OPPHP:{self.opp_hp}_Turn:{self._current_player}"
     
     def number_of_players(self) -> int:
         """
