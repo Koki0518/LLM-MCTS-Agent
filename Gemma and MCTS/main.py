@@ -9,63 +9,76 @@ from poke_env.battle import Battle
 
 
 Fire_team = """
-Charmander @ Eviolite  
-Ability: Blaze  
-Level: 30  
-Tera Type: Fire  
-- Dragon Dance  
-- Protect  
-- Fire Punch  
-- Will-O-Wisp  
+Charizard @ Life Orb
+Ability: Solar Power
+Level: 50
+Tera Type: Grass
+EVs: 252 SpA / 4 SpD / 252 Spe
+Naive Nature
+IVs: 0 Atk
+- Sunny Day
+- Solar Beam
+- Fire Blast
+- Air Slash
 
-Chimchar @ Focus Sash  
-Ability: Blaze  
-Level: 30  
-Tera Type: Fire  
-- Facade  
-- Substitute  
-- Swords Dance  
-- Stealth Rock  
+Infernape @ Focus Sash
+Ability: Blaze
+Level: 50
+Tera Type: Electric
+EVs: 252 Atk / 4 SpA / 252 Spe
+Naive Nature
+- Close Combat
+- Grass Knot
+- Mach Punch
+- Overheat
 
-Torchic @ Oran Berry  
-Ability: Blaze  
-Level: 30  
-Tera Type: Fire  
-- Flame Charge  
-- Detect  
-- Swords Dance  
-- Feather Dance  
+Blaziken @ Weakness Policy
+Ability: Speed Boost
+Level: 50
+Tera Type: Flying
+EVs: 252 Atk / 4 SpD / 252 Spe
+Adamant Nature
+- Swords Dance
+- Thunder Punch
+- Close Combat
+- Flare Blitz  
 """
 
 Water_team = """
-Squirtle @ Eviolite  
-Ability: Torrent  
-Level: 30  
-Tera Type: Water  
-IVs: 0 Atk  
-- Water Pulse 
-- Ice Beam 
-- Aqua Ring  
-- Iron Defense  
+Blastoise @ White Herb
+Ability: Torrent
+Level: 50
+Tera Type: Steel
+EVs: 252 SpA / 4 SpD / 252 Spe
+Modest Nature
+IVs: 0 Atk
+- Aqua Jet
+- Surf
+- Ice Beam
+- Aura Sphere
 
-Mudkip @ Oran Berry  
-Ability: Torrent  
-Level: 30  
-Tera Type: Water  
-- Waterfall  
-- Rock Tomb  
-- Protect  
-- Earth Power  
+Swampert @ Leftovers
+Ability: Damp
+Level: 50
+Tera Type: Poison
+EVs: 252 HP / 252 Def / 4 SpD
+Relaxed Nature
+- Stealth Rock
+- Earthquake
+- Flip Turn
+- Yawn
 
-Piplup @ Mystic Water  
-Ability: Torrent  
-Level: 30  
-Tera Type: Water  
-IVs: 0 Atk  
-- Bubble Beam  
-- Icy Wind  
-- Yawn  
-- Protect  
+Empoleon @ Shuca Berry
+Ability: Competitive
+Level: 50
+Tera Type: Flying
+EVs: 252 HP / 4 Def / 252 SpA
+Calm Nature
+IVs: 0 Atk
+- Air Slash
+- Flash Cannon
+- Roost
+- Grass Knot
 """
 
 
@@ -80,11 +93,11 @@ class MaxDamagePlayer(Player):
 
 async def main():
     agent_config = AccountConfiguration("LLM_Fire_team", None)
-    opponent_config = AccountConfiguration("Opponent_Fire_team", None)
+    opponent_config = AccountConfiguration("OpponentWaterteam", None)
 
     opponent_config = MaxDamagePlayer(
         battle_format = "gen8customgame",
-        team = Fire_team,
+        team = Water_team,
         account_configuration = opponent_config
     )
 
