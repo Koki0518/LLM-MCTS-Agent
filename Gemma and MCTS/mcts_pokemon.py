@@ -1,7 +1,7 @@
 from mcts_simple import *
 
 class mcts_pokemon(Game):
-    def __init__(self, my_active, opp_active, my_hp, opp_hp, my_moves, opp_moves, my_switches, opp_switches, my_types, opp_types, my_stats, opp_stats):
+    def __init__(self, my_active, opp_active, my_hp, opp_hp, my_moves, opp_moves, my_switches, opp_switches, my_types, opp_types, my_stats, opp_stats, gen_data):
         self.my_active = my_active
         self.opp_active = opp_active
         self.my_hp = my_hp
@@ -18,6 +18,7 @@ class mcts_pokemon(Game):
         self._current_player = 0
         self.my_turn = None
         self.opp_turn = None
+        self.gen_data = gen_data
 
     def render(self) -> None:
         pass
@@ -97,7 +98,7 @@ class mcts_pokemon(Game):
         else:
             return []
         
-    def damage_calculation(self):
+    def check_bettle_state(self):
         my_switch = self.my_turn >= len(self.my_moves)
         opp_switch = self.opp_turn >= len(self.opp_moves)
 
@@ -131,7 +132,7 @@ class mcts_pokemon(Game):
             first_attacker = "my_agent"
         elif not opp_switch = "opp_agent"
     
-    
+
 
 
     def update_pokemon_state(self, is_my_side: bool, pokemon):
@@ -153,4 +154,23 @@ class mcts_pokemon(Game):
             self.opp_moves = moves
             self.opp_types = types
             self.opp_stats = stats
-             
+    
+    def damage_calculation(self, attacker_side):
+        if attacker_side == "my_agent":
+            move = self.my_moves[self.my_turn]
+            target_pokemon_types = self.opp_types
+            type_effectiveness = self.calculate_type_effectiveness(move, target_pokemon_types)
+            
+
+    def calculate_type_effectiveness(self, move, target_pokemon_types)->float:
+        if move.category.name == "STATUS":
+            return 1.0
+        if not target_pokemon_types: 
+            return 1.0
+        multiplier = 1.0
+        for def_type in target_pokemon_types:
+            multiplier *= move.type.damage_multiplier( #Returns the damage multiplier associated with a given type or move on this pokemon
+                def_type,
+                type_chart = self.gen_data.type_chart
+            ) 
+        return multiplier        

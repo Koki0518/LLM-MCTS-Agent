@@ -148,7 +148,8 @@ class agent(Player):
                     effectiveness_text = f"[Normal (x{effectiveness})]"
                 #STAB: If a Pokémon uses a damaging move that has the same type as one of that Pokémon's types, the move's damage is increased by ×1.5
                 stab = 1.5 if move.type in active.types else 1.0
-                real_power = int(move.base_power * stab)   
+                real_power = int(move.base_power * stab)
+                print(real_power)   
                 desc = (
                     f"- {move.id} ("
                     f" Power: {real_power}, "
