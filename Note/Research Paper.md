@@ -24,7 +24,7 @@
         - **3.4.1 Overview of the MCTS Architecture**
             - The reason I needed MCTS not only LLM 
             - The library I used
-        - **3.4.2 Main feature
+        - **3.4.2 Main feature**
             - Logics of the code
             - How does it give the decision to LLM
             - Reward Fuction
