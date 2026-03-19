@@ -4,7 +4,10 @@
     The one I submitted
 2.  ***Introduction***
     - **Background** (What's new about this research amd Why I need this)
+        - Other techniques. Why does my architecture work well.
+        - Why is this important. Why other ppl try to solve these kind of things.
     - **Objective**
+        - Why is mine superior than others
 3. ***Methology***
     - **3.1 Initial Model (bot agent)**
         - **3.1.1 Limitations**
@@ -36,15 +39,17 @@
         - **3.6.3** Contribution of the Architecture (Theory of Mind)
 4. ***Results***  
     LLM-MCTS Agent Performance compared with Bot Agent, MCTS-only agent, Gemini-only agent, and Gemma-only agent 
-5. ***Project planning*** 
+5. ***Ethics and Safety***
+6. ***Project planning and management*** 
     - **gitlab**
     - **tuleap**
-6. ***Conclusions***
-7. ***Reference***
+7. ***Conclusions***
+8. ***Reference***
 
 ---
 ***Should I incluide?***
+- Pokemon Environment (Yes) (How did I use it) (Like Explaining to someone don't know about that)
 - Package Manager: pip 25.3 (Python 3.13)
 - Hardware Acceleration: CUDA 13.1
 - Hardware: NVIDIA RTX 5060 (8GB VRAM) and 16GB of RAM
-- Should I use Latex?
+- Should I use Latex? Preferences Overleaf(subscription)
