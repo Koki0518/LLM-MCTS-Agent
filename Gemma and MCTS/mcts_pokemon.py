@@ -1,5 +1,6 @@
 from mcts_simple import *
 from poke_env.stats import compute_raw_stats
+from typing import Any, List
 import math
 
 class mcts_pokemon(Game):
@@ -21,8 +22,8 @@ class mcts_pokemon(Game):
         self.my_turn = None
         self.opp_turn = None
         self.gen_data = gen_data
-        self._update_pokemon_state(is_my_side=True, pokemon=my_active)
-        self._update_pokemon_state(is_my_side=False, pokemon=opp_active)
+        self.update_pokemon_state(is_my_side=True, pokemon=my_active)
+        self.update_pokemon_state(is_my_side=False, pokemon=opp_active)
 
     def render(self) -> None:
         pass
@@ -32,7 +33,7 @@ class mcts_pokemon(Game):
         RETURNS:
             Current state of the game
         """
-        return f"MYHP:{self.my_hp}_OPPHP:{self.opp_hp}_Turn:{self._current_player}"
+        return f"MYPOKEMON:{self.my_active}_MYHP:{self.my_hp}_OPPPOKEMON:{self.opp_active}_OPPHP:{self.opp_hp}_Turn:{self._current_player}"
     
     def number_of_players(self) -> int:
         """
@@ -74,7 +75,7 @@ class mcts_pokemon(Game):
             self._current_player = 1
         else:
             self.opp_turn = action
-            self.damage_calculation()
+            self.check_battle_state()
             self._current_player = 0
 
     def has_outcome(self) -> bool:
@@ -102,7 +103,7 @@ class mcts_pokemon(Game):
         else:
             return []
         
-    def check_bettle_state(self):
+    def check_battle_state(self):
         my_switch = self.my_turn >= len(self.my_moves)
         opp_switch = self.opp_turn >= len(self.opp_moves)
 
@@ -134,8 +135,13 @@ class mcts_pokemon(Game):
                 second_attacker = "my_agent"
         elif not my_switch:
             first_attacker = "my_agent"
-        elif not opp_switch = "opp_agent"
-
+        elif not opp_switch:
+            first_attacker = "opp_agent"
+        #Damage calculation
+        if first_attacker:
+            self.damage_calculation(first_attacker)
+        if second_attacker and not self.has_outcome():
+            self.damage_calculation(second_attacker)
 
     def update_pokemon_state(self, is_my_side: bool, pokemon):
         species = pokemon.species
@@ -144,7 +150,7 @@ class mcts_pokemon(Game):
         types = pokemon.types
         base_hp = pokemon.base_stats['hp']
         base_atk = pokemon.base_stats['atk']
-        basp_spa = pokemon.base_stats['spa']
+        base_spa = pokemon.base_stats['spa']
         
         #For Shedinja
         if base_hp == 1:
@@ -158,7 +164,7 @@ class mcts_pokemon(Game):
             assumed_nature="Hardy"
             #Assume the worst case
             assumed_evs[0] = 252
-            if base_atk >= basp_spa:
+            if base_atk >= base_spa:
                 assumed_evs[1] = 252
             else:
                 assumed_evs[3] = 252
@@ -218,7 +224,7 @@ class mcts_pokemon(Game):
         if move.category.name == "PHYSICAL":
             atk_stat = atk_stats['atk']
             def_stat = def_stats['def']
-        #SPACIAL
+        #SPECIAL
         else:
             atk_stat = atk_stats['spa']
             def_stat = def_stats['spd']
