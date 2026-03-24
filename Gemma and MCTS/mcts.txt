@@ -1,0 +1,3 @@
+mcts = MCTS(YourGame(), training = True)
+mcts.self_play(iterations = 50000)
+mcts.save("game.mcts")

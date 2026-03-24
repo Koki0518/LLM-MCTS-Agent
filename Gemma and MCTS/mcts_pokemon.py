@@ -1,4 +1,6 @@
 from mcts_simple import *
+from poke_env.stats import compute_raw_stats
+import math
 
 class mcts_pokemon(Game):
     def __init__(self, my_active, opp_active, my_hp, opp_hp, my_moves, opp_moves, my_switches, opp_switches, my_types, opp_types, my_stats, opp_stats, gen_data):
@@ -19,6 +21,8 @@ class mcts_pokemon(Game):
         self.my_turn = None
         self.opp_turn = None
         self.gen_data = gen_data
+        self._update_pokemon_state(is_my_side=True, pokemon=my_active)
+        self._update_pokemon_state(is_my_side=False, pokemon=opp_active)
 
     def render(self) -> None:
         pass
@@ -131,36 +135,107 @@ class mcts_pokemon(Game):
         elif not my_switch:
             first_attacker = "my_agent"
         elif not opp_switch = "opp_agent"
-    
-
 
 
     def update_pokemon_state(self, is_my_side: bool, pokemon):
-        species = pokemon.spercies
+        species = pokemon.species
         hp = pokemon.current_hp_fraction
         moves = list(pokemon.moves.values())
         types = pokemon.types
-        stats = pokemon.stats
+        base_hp = pokemon.base_stats['hp']
+        base_atk = pokemon.base_stats['atk']
+        basp_spa = pokemon.base_stats['spa']
+        
+        #For Shedinja
+        if base_hp == 1:
+            max_hp = 1.0
+            calculated_stats = pokemon.stats
+        else:
+            #Assume opponent pokemon's ivs and evs
+            #EVs [hp, atk, def, spa, spd, spe]
+            assumed_ivs = [31, 31, 31, 31, 31, 31]
+            assumed_evs = [0, 0, 0, 0, 0, 0]
+            assumed_nature="Hardy"
+            #Assume the worst case
+            assumed_evs[0] = 252
+            if base_atk >= basp_spa:
+                assumed_evs[1] = 252
+            else:
+                assumed_evs[3] = 252
 
+            raw_stats = compute_raw_stats(
+                species=species,
+                evs=assumed_evs,
+                ivs=assumed_ivs,
+                level=50,
+                nature=assumed_nature,
+                data=self.gen_data
+            )                
+            max_hp = raw_stats[0]
+            calculated_stats = {
+                'hp': raw_stats[0],
+                'atk': raw_stats[1],
+                'def': raw_stats[2],
+                'spa': raw_stats[3],
+                'spd': raw_stats[4],
+                'spe': raw_stats[5]                
+            }
+        
         if is_my_side:
             self.my_active = species
             self.my_hp = hp
             self.my_moves = moves
             self.my_types = types
-            self.my_stats = stats
+            self.my_stats = calculated_stats
+            self.my_max_hp = max_hp
         else: 
             self.opp_active = species
             self.opp_hp = hp
             self.opp_moves = moves
             self.opp_types = types
-            self.opp_stats = stats
+            self.opp_stats = calculated_stats
+            self.opp_max_hp = max_hp
     
     def damage_calculation(self, attacker_side):
         if attacker_side == "my_agent":
             move = self.my_moves[self.my_turn]
-            target_pokemon_types = self.opp_types
-            type_effectiveness = self.calculate_type_effectiveness(move, target_pokemon_types)
-            
+            atk_stats = self.my_stats
+            def_stats = self.opp_stats
+            def_max_hp = self.opp_max_hp
+            atk_types = self.my_types
+            def_types = self.opp_types
+        else:
+            move = self.opp_moves[self.opp_turn]
+            atk_stats = self.opp_stats
+            def_stats = self.my_stats
+            def_max_hp = self.my_max_hp
+            atk_types = self.opp_types
+            def_types = self.my_types
+
+        #If the move is STATUS, skip the damage calculation
+        if move.category.name == "STATUS":
+            return
+        if move.category.name == "PHYSICAL":
+            atk_stat = atk_stats['atk']
+            def_stat = def_stats['def']
+        #SPACIAL
+        else:
+            atk_stat = atk_stats['spa']
+            def_stat = def_stats['spd']
+        power = move.base_power
+        type_effectiveness = self.calculate_type_effectiveness(move, def_types)
+        #STAB: If a Pokémon uses a damaging move that has the same type as one of that Pokémon's types, the move's damage is increased by ×1.5
+        stab = 1.5 if move.type in atk_types else 1.0
+        #damage calculation
+        #Damage = ((((2 × Level ÷ 5 + 2) × Power × [Attack/Defence]) ÷ 50) + 2) × Modifiers × Random
+        #Random: A random factor between 85% and 100% that creates damage ranges
+        base_damage = (((22 * power *(atk_stat / def_stat)) / 50) + 2)
+        expected_damage = math.floor(base_damage * type_effectiveness * stab * 0.925)
+        damage_fraction = expected_damage / def_max_hp
+        if attacker_side == "my_agent":
+            self.opp_hp = max(0.0, self.opp_hp - damage_fraction)
+        else:
+            self.my_hp = max(0.0, self.my_hp - damage_fraction)
 
     def calculate_type_effectiveness(self, move, target_pokemon_types)->float:
         if move.category.name == "STATUS":

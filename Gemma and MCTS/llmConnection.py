@@ -14,6 +14,7 @@ class LLMConnection:
                 model_path=self.llm_path,
                 n_gpu_layers=-1,
                 n_ctx=4096,
+                seed=42,
                 verbose=False
             )
             print("Gemma successfully loaded")

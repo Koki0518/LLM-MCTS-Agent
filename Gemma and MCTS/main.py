@@ -1,6 +1,7 @@
 #Class to connect poke_env server
 
 import asyncio
+import random
 from poke_env.player import RandomPlayer
 from poke_env import AccountConfiguration 
 from agent import agent
@@ -115,4 +116,5 @@ async def main():
     )
 
 if __name__ == "__main__":
+    random.seed(42)
     asyncio.run(main())
