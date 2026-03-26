@@ -4,6 +4,9 @@ from poke_env.player import Player
 from poke_env.battle import Battle 
 from poke_env import AccountConfiguration
 from poke_env.data import GenData
+from mcts_simple import MCTS
+from mcts_pokemon import mcts_pokemon
+from poke_env.battle.move import Move
 
 try:
     from llmConnection import LLMConnection as llm_connection
@@ -19,6 +22,27 @@ class agent(Player):
         try:
             self.llm_agent = llm_connection()
             self.gen_data = GenData.from_gen(8)
+            #To guess the opponent's move when it is unknown
+            self.fallback_moves_map = {
+                "NORMAL": ["doubleedge", "hypervoice"],
+                "FIRE": ["flareblitz", "flamethrower"],
+                "WATER": ["liquidation", "surf"],
+                "ELECTRIC": ["wildcharge", "thunderbolt"],
+                "GRASS": ["seedbomb", "energyball"],
+                "ICE": ["iciclecrash", "icebeam"],
+                "FIGHTING": ["closecombat", "focusblast"],
+                "POISON": ["gunkshot", "sludgebomb"],
+                "GROUND": ["earthquake", "earthpower"],
+                "FLYING": ["bravebird", "hurricane"],
+                "PSYCHIC": ["zenheadbutt", "psychic"],
+                "BUG": ["lunge", "bugbuzz"],
+                "ROCK": ["stoneedge", "powergem"],
+                "GHOST": ["poltergeist", "shadowball"],
+                "DRAGON": ["outrage", "dragonpulse"],
+                "DARK": ["crunch", "darkpulse"],
+                "STEEL": ["ironhead", "flashcannon"],
+                "FAIRY": ["playrough", "moonblast"]
+            }
             print("Initialisation successful.")
         except (ValueError, ConnectionError) as e:
             print(f"Initialisation failed: {e}")
@@ -58,7 +82,12 @@ class agent(Player):
             return f"[BAD / My type is NOT VERY EFFECTIVE (x{pokemon_type_multiplier})]"
         else:
             return "Neutral"
-
+        
+    def get_mcts_scores(self, battle:Battle) -> dict:
+        my_active = battle.active_pokemon
+        opp_active = battle.opponent_active_pokemon
+        my_moves = battle.available_moves
+        opp_moves = 
 
     async def choose_move(self, battle:Battle):
         prompt = self.create_prompt(battle)
@@ -120,12 +149,29 @@ class agent(Player):
     # Helper method to normalize strings (removing spaces, dashes, lowercase)               
     def normalize(self, s: str) -> str:
         return s.lower().replace("-", "").replace(" ", "")
+    
+    def guess_opponent_moves(self, opponent_pokemon) -> list:
+        guessed_moves = []
+        if not opponent_pokemon or not opponent_pokemon.types:
+            return [Move("tackle", gen=8)]
+        #Obtain opponent pokemon types
+        opponent_pokemon_types = [opponent_pokemon_type.name.upper() for opponent_pokemon_type in opponent_pokemon.types if opponent_pokemon_type]
+        #Add moves based on types
+        for type_name in opponent_pokemon_types:
+            if type_name in self.fallback_moves_map:
+                for move_id in self.fallback_moves_map[type_name]:
+                    guessed_moves.append(Move(move_id, gen=8))
+        #In a Pokemon only has one type, add the normal type moves
+        if len(opponent_pokemon_types == 1) and opponent_pokemon_types[0] != "NORMAL":
+            for move_id in self.fallback_moves_map["NORMAL"]:
+                guessed_moves.append(Move(move_id, gen=8)) 
+        return guessed_moves[:4]
 
     def create_prompt(self, battle:Battle) -> str:
-        active = battle.active_pokemon
-        opponent = battle.opponent_active_pokemon
-        if opponent:
-            opponent_pokemon_info = f"Opponent_pokemon (HP: {opponent.current_hp_fraction * 100:.1f}%)"
+        my_active = battle.active_pokemon
+        opp_active = battle.opponent_active_pokemon
+        if opp_active:
+            opponent_pokemon_info = f"Opponent_pokemon (HP: {opp_active.current_hp_fraction * 100:.1f}%)"
         else:
             opponent_pokemon_info = "Unknown"
         #Weather information
@@ -136,7 +182,7 @@ class agent(Player):
         if battle.available_moves:
             move_descriptions = []
             for move in battle.available_moves:
-                effectiveness = self.calculate_type_effectiveness(move, opponent)
+                effectiveness = self.calculate_type_effectiveness(move, opp_active)
                 effectiveness_text = ""
                 if effectiveness >= 2.0:
                     effectiveness_text = f"[EXCELLENT / SUPER-EFFECTIVE (x{effectiveness})]"
@@ -147,7 +193,7 @@ class agent(Player):
                 else:
                     effectiveness_text = f"[Normal (x{effectiveness})]"
                 #STAB: If a Pokémon uses a damaging move that has the same type as one of that Pokémon's types, the move's damage is increased by ×1.5
-                stab = 1.5 if move.type in active.types else 1.0
+                stab = 1.5 if move.type in my_active.types else 1.0
                 real_power = int(move.base_power * stab)
                 print(real_power)   
                 desc = (
@@ -167,7 +213,7 @@ class agent(Player):
         if battle.available_switches:
             available_switches = []
             for pkmn in battle.available_switches:
-                switch_advantage_score = self.calculate_switch_advantages(pkmn, opponent)
+                switch_advantage_score = self.calculate_switch_advantages(pkmn, opp_active)
                 info = (
                     f"- {pkmn.species} ("
                     f" HP: {pkmn.current_hp_fraction * 100:.1f}%, "
@@ -203,7 +249,7 @@ class agent(Player):
             "description": "Analyse the current battle state based on type matchups and stats, then decide the optimal move.",
             
             "input_data": {{
-                "your_pokemon": "{active.species} (HP: {active.current_hp_fraction * 100:.1f}%)",
+                "your_pokemon": "{my_active.species} (HP: {my_active.current_hp_fraction * 100:.1f}%)",
                 "opponent_pokemon": "{opponent_pokemon_info}",
                 "battle_condition":{{
                     "weather": "{weather_info}",

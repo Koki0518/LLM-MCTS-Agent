@@ -1,3 +1,65 @@
 mcts = MCTS(YourGame(), training = True)
 mcts.self_play(iterations = 50000)
 mcts.save("game.mcts")
+
+----
+Below is the choose_move method before importing the mcts
+----
+
+
+async def choose_move(self, battle:Battle):
+        prompt = self.create_prompt(battle)
+        response = await asyncio.to_thread(self.llm_agent.generate_text, prompt)
+        #print(f"\n[DEBUG] Raw LLM Response: {response}")
+        #Chooose Moves based on reponse 
+        if response:
+            try:
+                #Remove Markdown
+                clean_text = response.replace("```json", "").replace("``` ", "").strip()
+                decision = json.loads(clean_text)
+                if "output" in decision:
+                    decision = decision["output"]
+                reasoning = decision.get("reasoning")
+                if reasoning:
+                    print(f"\n[LLM Reasoning]: {reasoning}")
+                action = decision.get("action")
+                move_map = {self.normalize(i.id): i for i in battle.available_moves}
+                switch_map = {self.normalize(s.species): s for s in battle.available_switches}
+                #Attack
+                if action == "attack":
+                    attack_info = decision.get("attack")
+                    move_id = None
+                    if isinstance(attack_info, dict):
+                        move_id = attack_info.get("move_id")
+                    elif isinstance(attack_info, str):
+                        move_id = attack_info
+                    if move_id:
+                        target_move = move_map.get(self.normalize(move_id))
+                        if target_move:
+                            print(f"[Action]: Attack with {target_move.id}")
+                            return self.create_order(target_move)
+                        else:
+                            print(f"Move '{move_id}' not found in available moves")
+                    return self.choose_max_damage(battle)
+                #Switch
+                elif action == "switch":
+                    switch_info = decision.get("switch")
+                    pokemon_name = None
+                    if isinstance(switch_info, dict):
+                        pokemon_name = switch_info.get("pokemon")
+                    elif isinstance(switch_info, str):
+                        pokemon_name = switch_info
+                    if pokemon_name:
+                        target_pokemon = switch_map.get(self.normalize(pokemon_name))
+                        if target_pokemon:
+                            print(f"[Action]: Switch to {pokemon_name}")
+                            return self.create_order(target_pokemon)
+                        else:
+                            print(f"Pokemon '{pokemon_name}' not found in switches")
+                    return self.choose_random_move(battle)
+
+            except json.JSONDecodeError as e:
+                print(f"JSON Decode Error: {e}")
+            except Exception as e:
+                print(f"Unexpected Error: {e}")
+        return self.choose_max_damage(battle)    
