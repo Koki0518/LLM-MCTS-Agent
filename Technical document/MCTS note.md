@@ -1,0 +1,1 @@
+To prevent the combinatorial explosion of the search tree, the MCTS engine only considers revealed opponent Pokémon for potential switches. Unrevealed Pokémon are assumed to be unavailable for switching within the simulation until they are observed in the actual battle.
