@@ -257,18 +257,13 @@ class agent(Player):
                 mcts_data = mcts_results.get(i, None)
                 if mcts_data:
                     mcts_score = mcts_data["score"]
-                    mcts_path_str = "->".join([state.split("Turn")[0] for state in mcts_data["procedure"]])
+                    mcts_path_str = "->".join([state.split("_Turn")[0] for state in mcts_data["procedure"]])
                     mcts_text = f"- MCTS Win Probability: {mcts_score * 100:.1f}% | Predicted Battle Senario: {mcts_path_str} -"
                 else:
                     mcts_text = "- MCTS Win Probability: Not evaluated in top 3 -"
                 desc = (
-                    f"- {move.id} ("
-                    f" Power: {real_power}, "
-                    f" Acc: {move.accuracy}, "
-                    f" PP: {move.current_pp}/{move.max_pp}, " 
-                    f" Cat: {move.category.name}, " 
-                    f" Effectiveness: {effectiveness_text}), "
-                    f" MCTS Evaluation: {mcts_text}"
+                    f"- {move.id} (Power: {real_power}, Acc: {move.accuracy}, PP: {move.current_pp}/{move.max_pp}, Cat: {move.category.name}, " 
+                    f"Effectiveness: {effectiveness_text}) | MCTS Evaluation: {mcts_text}"
                 )       
                 move_descriptions.append(desc)
             available_moves_info = "\n".join(move_descriptions)
@@ -285,16 +280,13 @@ class agent(Player):
                 mcts_data = mcts_results.get(num_moves+j, None)
                 if mcts_data:
                     mcts_score = mcts_data["score"]
-                    mcts_path_str = "->".join([state.split("Turn")[0] for state in mcts_data["procedure"]])
+                    mcts_path_str = "->".join([state.split("_Turn")[0] for state in mcts_data["procedure"]])
                     mcts_text = f"- MCTS Win Probability: {mcts_score * 100:.1f}% | Predicted Battle Senario: {mcts_path_str} -"
                 else:
                     mcts_text = "- MCTS Win Probability: Not evaluated in top 3 -"
                 info = (
-                    f"- {pkmn.species} ("
-                    f" HP: {pkmn.current_hp_fraction * 100:.1f}%, "
-                    f" Switch Advantage: {switch_advantage_score}"
-                    f"), "
-                    f" MCTS Evaluation: {mcts_text}"
+                    f"- {pkmn.species} (HP: {pkmn.current_hp_fraction * 100:.1f}%, "
+                    f"Switch Advantage: {switch_advantage_score}) | MCTS Evaluation: {mcts_text}"
                 )
                 available_switches.append(info)
             available_switches_info = "\n".join(available_switches)
