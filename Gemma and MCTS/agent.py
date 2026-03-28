@@ -83,14 +83,71 @@ class agent(Player):
         else:
             return "Neutral"
         
-    def get_mcts_scores(self, battle:Battle) -> dict:
+    def get_mcts_analysis(self, battle:Battle) -> dict:
         my_active = battle.active_pokemon
         opp_active = battle.opponent_active_pokemon
         my_moves = battle.available_moves
-        opp_moves = 
+        opp_moves = list(opp_active.moves.values()) if opp_active else []
+        if len(opp_moves) == 0:
+            opp_moves = self.guess_opponent_moves(opp_active)
+        opp_switches = [opp_pokemon for opp_pokemon in battle.opponent_team.values() if not opp_pokemon.active and opp_pokemon.current_hp_fraction > 0]
+        current_state = mcts_pokemon(
+            my_active = my_active,
+            opp_active = opp_active,
+            my_hp = my_active.current_hp_fraction,
+            opp_hp = opp_active.current_hp_fraction if opp_active else 1.0,
+            my_moves = my_moves,
+            opp_moves = opp_moves,
+            my_switches = battle.available_switches,
+            opp_switches = opp_switches,
+            my_types = my_active.types,
+            opp_types = opp_active.types if opp_active else [],
+            my_stats = my_active.stats,
+            opp_stats = opp_active.stats if opp_active else {},
+            gen_data = self.gen_data
+        )
+        mcts = MCTS(current_state, training = True)
+        mcts.self_play(iterations = 150)
+        action_nodes = []
+        for index, child_node in mcts.root.children.items():
+            action_nodes.append({
+                "action": index,
+                "score": child_node.eval(training=False),
+                "node": child_node
+            })
+        action_nodes.sort(reverse=True, key=lambda x: x["score"])
+        #Obtain top3
+        top_3_nodes = action_nodes[:3]
+        results = {}
+        for item in top_3_nodes:
+            root = item["action"]
+            score = item["score"]
+            current_node = item["node"]
+            procedure = []
+            depth = 0
+            while current_node and depth < 5:
+                procedure.append(current_node.state)
+                #break when it reaches the terminal node
+                if not current_node.children:
+                    break
+                #UCT
+                best_next_action = max(current_node.children, key=lambda x: current_node.children[x].n)
+                current_node = current_node.children[best_next_action]
+                depth += 1
+            results[root] = {
+                "score": score,
+                "procedure": procedure
+                }
+        return results
 
     async def choose_move(self, battle:Battle):
-        prompt = self.create_prompt(battle)
+        if not battle.available_moves and battle.available_switches:
+            return self.create_order(battle.available_switches[0])
+        if battle.available_moves or battle.available_switches:
+            mcts_results = await asyncio.to_thread(self.get_mcts_analysis, battle)
+        else:
+            mcts_results = {}
+        prompt = self.create_prompt(battle, mcts_results)
         response = await asyncio.to_thread(self.llm_agent.generate_text, prompt)
         #print(f"\n[DEBUG] Raw LLM Response: {response}")
         #Chooose Moves based on reponse 
@@ -167,7 +224,7 @@ class agent(Player):
                 guessed_moves.append(Move(move_id, gen=8)) 
         return guessed_moves[:4]
 
-    def create_prompt(self, battle:Battle) -> str:
+    def create_prompt(self, battle:Battle, mcts_results: dict) -> str:
         my_active = battle.active_pokemon
         opp_active = battle.opponent_active_pokemon
         if opp_active:
@@ -181,7 +238,7 @@ class agent(Player):
         available_moves_info = ""
         if battle.available_moves:
             move_descriptions = []
-            for move in battle.available_moves:
+            for i, move in enumerate(battle.available_moves):
                 effectiveness = self.calculate_type_effectiveness(move, opp_active)
                 effectiveness_text = ""
                 if effectiveness >= 2.0:
@@ -195,14 +252,23 @@ class agent(Player):
                 #STAB: If a Pokémon uses a damaging move that has the same type as one of that Pokémon's types, the move's damage is increased by ×1.5
                 stab = 1.5 if move.type in my_active.types else 1.0
                 real_power = int(move.base_power * stab)
-                print(real_power)   
+                print(real_power)
+                #mcts
+                mcts_data = mcts_results.get(i, None)
+                if mcts_data:
+                    mcts_score = mcts_data["score"]
+                    mcts_path_str = "->".join([state.split("Turn")[0] for state in mcts_data["procedure"]])
+                    mcts_text = f"- MCTS Win Probability: {mcts_score * 100:.1f}% | Predicted Battle Senario: {mcts_path_str} -"
+                else:
+                    mcts_text = "- MCTS Win Probability: Not evaluated in top 3 -"
                 desc = (
                     f"- {move.id} ("
                     f" Power: {real_power}, "
                     f" Acc: {move.accuracy}, "
                     f" PP: {move.current_pp}/{move.max_pp}, " 
                     f" Cat: {move.category.name}, " 
-                    f" Effectiveness: {effectiveness_text})"
+                    f" Effectiveness: {effectiveness_text}), "
+                    f" MCTS Evaluation: {mcts_text}"
                 )       
                 move_descriptions.append(desc)
             available_moves_info = "\n".join(move_descriptions)
@@ -210,15 +276,25 @@ class agent(Player):
             available_moves_info += "- None (Must switch or use an item)"
 
         available_switches_info = ""
+        num_moves = len(battle.available_moves) if battle.available_moves else 0
         if battle.available_switches:
             available_switches = []
-            for pkmn in battle.available_switches:
+            for j, pkmn in enumerate(battle.available_switches):
                 switch_advantage_score = self.calculate_switch_advantages(pkmn, opp_active)
+                #mcts
+                mcts_data = mcts_results.get(num_moves+j, None)
+                if mcts_data:
+                    mcts_score = mcts_data["score"]
+                    mcts_path_str = "->".join([state.split("Turn")[0] for state in mcts_data["procedure"]])
+                    mcts_text = f"- MCTS Win Probability: {mcts_score * 100:.1f}% | Predicted Battle Senario: {mcts_path_str} -"
+                else:
+                    mcts_text = "- MCTS Win Probability: Not evaluated in top 3 -"
                 info = (
                     f"- {pkmn.species} ("
                     f" HP: {pkmn.current_hp_fraction * 100:.1f}%, "
                     f" Switch Advantage: {switch_advantage_score}"
-                    f")"
+                    f"), "
+                    f" MCTS Evaluation: {mcts_text}"
                 )
                 available_switches.append(info)
             available_switches_info = "\n".join(available_switches)
@@ -228,7 +304,7 @@ class agent(Player):
         #IBM Style
         prompt = f"""
         
-        You are a strategic Pokemon battle AI. Your task is to analyze the battle state and output the optimal move.
+        You are a strategic Pokemon battle AI. Your task is to analyse the battle state and output the optimal move.
 
         IMPORTANT:
             - Output MUST be a single valid JSON object
@@ -237,12 +313,13 @@ class agent(Player):
 
         [CRITICAL INSTRUCTIONS]
         1. DO NOT USE EXTERNAL KNOWLEDGE. Ignore Pokemon types (e.g. Fire, Water).
-        2. ONLY LOOK AT "Effectiveness" and "Switch Advantage".
+        2. ONLY LOOK AT "Effectiveness", "Switch Advantage", and "MCTS Evaluation".
         3. SELECTION LOGIC (ATTACK vs SWITCH):
             - STEP 1: Check your "available_moves". If you have a move with "EXCELLENT" or "Normal" Effectiveness, YOU MUST ATTACK. Do NOT switch.
             - STEP 2: If ALL your available moves are "BAD" or "USELESS", you are at a disadvantage. Now check your "available_switches".
             - STEP 3: If a reserve Pokemon has an "EXCELLENT" Switch Advantage, YOU MUST SWITCH to that Pokemon to gain an advantage.
             - STEP 4: If no reserve Pokemon has an "EXCELLENT" advantage, stay and ATTACK with the highest "Power" move that is not "USELESS".
+        4. The MCTS provides a simulation of future states. Use the "Predicted Battle Senario" to deeply analyse WHY a move has a certain win probability and base your final decision heavily on this.
 
         {{
             "task": "pokemon_battle_analysis",
