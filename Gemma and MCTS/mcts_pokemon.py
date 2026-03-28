@@ -161,7 +161,7 @@ class mcts_pokemon(Game):
             #EVs [hp, atk, def, spa, spd, spe]
             assumed_ivs = [31, 31, 31, 31, 31, 31]
             assumed_evs = [0, 0, 0, 0, 0, 0]
-            assumed_nature="Hardy"
+            assumed_nature="hardy"
             #Assume the worst case
             assumed_evs[0] = 252
             if base_atk >= base_spa:
@@ -190,14 +190,16 @@ class mcts_pokemon(Game):
         if is_my_side:
             self.my_active = species
             self.my_hp = hp
-            self.my_moves = moves
+            if len(moves) > 0:
+                self.my_moves = moves
             self.my_types = types
             self.my_stats = calculated_stats
             self.my_max_hp = max_hp
         else: 
             self.opp_active = species
             self.opp_hp = hp
-            self.opp_moves = moves
+            if len(moves) > 0:
+                self.opp_moves = moves
             self.opp_types = types
             self.opp_stats = calculated_stats
             self.opp_max_hp = max_hp

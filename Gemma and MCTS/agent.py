@@ -219,7 +219,7 @@ class agent(Player):
                 for move_id in self.fallback_moves_map[type_name]:
                     guessed_moves.append(Move(move_id, gen=8))
         #In a Pokemon only has one type, add the normal type moves
-        if len(opponent_pokemon_types == 1) and opponent_pokemon_types[0] != "NORMAL":
+        if len(opponent_pokemon_types) == 1 and opponent_pokemon_types[0] != "NORMAL":
             for move_id in self.fallback_moves_map["NORMAL"]:
                 guessed_moves.append(Move(move_id, gen=8)) 
         return guessed_moves[:4]
