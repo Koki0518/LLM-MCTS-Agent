@@ -33,7 +33,7 @@ class mcts_pokemon(Game):
         RETURNS:
             Current state of the game
         """
-        return f"MYPOKEMON:{self.my_active}_MYHP:{self.my_hp}_OPPPOKEMON:{self.opp_active}_OPPHP:{self.opp_hp}_Turn:{self._current_player}"
+        return f"MYPOKEMON:{self.my_active}_MYHP:{self.my_hp}_OPPPOKEMON:{self.opp_active}_OPPHP:{self.opp_hp}_Turn:{self._current_player}_MYACT:{self.my_turn}_OPPACT:{self.opp_turn}"
     
     def number_of_players(self) -> int:
         """
