@@ -365,12 +365,14 @@ class agent(Player):
 
             "output_requirements": {{
                 "schema": {{
-                    "step1_highest_prob": "string (Write the absolute highest MCTS Win Probability percentage found)",
+                    "step1_highest_prob": "float (Extract ONLY the number of the absolute highest MCTS Win Probability. Do not include the % sign. e.g., 100.0)",
                     "step2_list_tied_actions": "string (List ALL moves and switches that share this exact highest probability)",
                     "step3_extract_switch_tags": "string (Look ONLY at the switches listed in step2. Write down their exact Switch Advantage tags. If no switches, write NONE)",
                     "step4_has_perfect_switch": "boolean (Based on step3, is the exact text '[PERFECT-SWITCH]' present? true/false)",
-                    "step5_choose_moves": "string (If step4 is true, state you will switch to that [PERFECT-SWITCH] Pokemon. If false AND step1 is exactly '0.0%', evaluate the attack moves to choose the one with the highest Power. Otherwise, choose the Attack from step2 with the lowest 'Steps'.)",
-                    "reasoning": "string (Briefly explain your choice based on the CRITICAL INSTRUCTIONS and step 5)",
+                    "step5_is_zero": "boolean (Does step1_highest_prob equal zero? Write true if it is 0 or 0.0, otherwise false)",
+                    "step6_lowest_steps_value": "integer (Look at the Attack moves in step2. Extract ONLY the number of the lowest 'Steps' value among them. If no attacks, write 999)",
+                    "step7_choose_moves": "string (If step4 is true, state you will switch to that [PERFECT-SWITCH] Pokemon. If step5_is_zero is true, evaluate the attack moves to choose the one with the highest Power. Otherwise, choose the Attack from step2 that matches the steps in step6_lowest_steps_value.)",
+                    "reasoning": "string (Briefly explain your choice based on step7)",
                     "action": "attack | switch",
                     "attack": {{
                         "move_id":"string | null"
@@ -381,6 +383,7 @@ class agent(Player):
                 }},
                 "constraints": {{
                     "output_format": "JSON",
+                    "ALL_SCHEMA_KEYS_ARE_REQUIRED": true,
                     "include_reasoning": true
                 }}
             }}
