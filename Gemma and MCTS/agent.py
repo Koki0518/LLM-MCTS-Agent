@@ -121,7 +121,7 @@ class agent(Player):
             gen_data = self.gen_data
         )
         mcts = MCTS(current_state, training = True)
-        mcts.self_play(iterations = 1000)
+        mcts.self_play(iterations = 5000)
         action_nodes = []
         for index, child_node in mcts.root.children.items():
             current_node = child_node
@@ -344,14 +344,6 @@ class agent(Player):
             - Do NOT include explanations outside JSON
             - Do NOT use markdown
 
-        [CRITICAL INSTRUCTIONS]
-        You MUST evaluate the actions EXACTLY in this order:
-            1. FIND THE HIGHEST: Look at ALL available moves and switches. Find the absolute highest "MCTS Win Probability" percentage.
-            2. PERFECT SWITCH CHECK: Are there any Switches that share this EXACT highest win probability AND have the "[PERFECT-SWITCH]" advantage?
-            - If YES: You MUST choose that Switch.
-            3. If Step 2 is NO, and multiple actions share the highest win probability, you MUST choose the Attack with the lowest "Steps".
-            4. If and ONLY if ALL available actions have exactly 0.0% win probability, you MUST choose the Attack with the highest Power to deal damage.
-
         {{
             "task": "pokemon_battle_analysis",
             "description": "Analyse the current battle state based on type matchups and stats, then decide the optimal move.",
@@ -373,9 +365,12 @@ class agent(Player):
 
             "output_requirements": {{
                 "schema": {{
-                    "highest_prob_found": "string (Write the highest MCTS Win Probability percentage among all options)",
-                    "has_perfect_switch_tie": "boolean (Is there a [PERFECT-SWITCH] that shares this exact highest probability? true/false)",
-                    "reasoning": "string (Briefly explain your choice based on the critical instructions)",
+                    "step1_highest_prob": "string (Write the absolute highest MCTS Win Probability percentage found)",
+                    "step2_list_tied_actions": "string (List ALL moves and switches that share this exact highest probability)",
+                    "step3_extract_switch_tags": "string (Look ONLY at the switches listed in step2. Write down their exact Switch Advantage tags. If no switches, write NONE)",
+                    "step4_has_perfect_switch": "boolean (Based on step3, is the exact text '[PERFECT-SWITCH]' present? true/false)",
+                    "step5_choose_moves": "string (If step4 is true, state you will switch to that [PERFECT-SWITCH] Pokemon. If false AND step1 is exactly '0.0%', evaluate the attack moves to choose the one with the highest Power. Otherwise, choose the Attack from step2 with the lowest 'Steps'.)",
+                    "reasoning": "string (Briefly explain your choice based on the CRITICAL INSTRUCTIONS and step 5)",
                     "action": "attack | switch",
                     "attack": {{
                         "move_id":"string | null"
@@ -390,6 +385,7 @@ class agent(Player):
                 }}
             }}
         }}
+        Output ONLY the raw JSON object starting exactly with {{
         """
         return prompt
     
