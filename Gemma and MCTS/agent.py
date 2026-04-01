@@ -66,20 +66,34 @@ class agent(Player):
         if not opponent_pokemon or not opponent_pokemon.types:
             return "Neutral"
         #Since Pokemon can have a maximum of two types, I need to calculate the compatibility of both types against the opponent's type
-        pokemon_type_multiplier = 0.0
+        offensive_multiplier = 0.0
         for my_type in my_pokemon.types:
             multiplier = 1.0
-            for def_type in opponent_pokemon.types:
+            for opp_def_type in opponent_pokemon.types:
                 multiplier *= my_type.damage_multiplier(
-                    def_type,
+                    opp_def_type,
                     type_chart = self.gen_data.type_chart
                 )
-                if multiplier > pokemon_type_multiplier:
-                    pokemon_type_multiplier = multiplier
-        if pokemon_type_multiplier >= 2.0:
-                    return f"[EXCELLENT / My type is SUPER-EFFECTIVE (x{pokemon_type_multiplier})]"
-        elif pokemon_type_multiplier <=  0.5:
-            return f"[BAD / My type is NOT VERY EFFECTIVE (x{pokemon_type_multiplier})]"
+                if multiplier > offensive_multiplier:
+                    offensive_multiplier = multiplier
+        defensive_multiplier = 0.0
+        for opp_type in opponent_pokemon.types:
+            multiplier = 1.0
+            for my_def_type in my_pokemon.types:
+                multiplier *= opp_type.damage_multiplier(
+                    my_def_type,
+                    type_chart = self.gen_data.type_chart
+                )
+                if multiplier > defensive_multiplier:
+                    defensive_multiplier = multiplier
+        if offensive_multiplier >= 2.0 and defensive_multiplier <= 0.5:
+            return f"[PERFECT-SWITCH / Super-Effective (x{offensive_multiplier}) AND Resists (x{defensive_multiplier})]"
+        elif defensive_multiplier <= 0.5:
+            return f"[SAFE-SWITCH (x{defensive_multiplier})]"
+        elif offensive_multiplier >= 2.0 and defensive_multiplier <= 1.0:
+            return f"[THREAT-SWITCH (x{offensive_multiplier})]"
+        elif defensive_multiplier >= 2.0:
+            return f"[DANGER / Weak to opponent (x{defensive_multiplier})]"
         else:
             return "Neutral"
         
@@ -107,7 +121,7 @@ class agent(Player):
             gen_data = self.gen_data
         )
         mcts = MCTS(current_state, training = True)
-        mcts.self_play(iterations = 150)
+        mcts.self_play(iterations = 1000)
         action_nodes = []
         for index, child_node in mcts.root.children.items():
             current_node = child_node
@@ -129,7 +143,7 @@ class agent(Player):
             })
         action_nodes.sort(key=lambda x:(-x["score"], len(x["procedure"])))
         results = {}
-        for item in action_nodes:
+        for item in action_nodes[:3]:
             root = item["action"]
             score = item["score"]
             procedure = item["procedure"]
@@ -242,9 +256,21 @@ class agent(Player):
         else:
             opponent_pokemon_info = "Unknown"
         #Weather information
-        weather_info = battle.weather.name if battle.weather else "None"
+        if not battle.weather:
+            weather_info = "None"
+        elif hasattr(battle.weather, 'name'):
+            weather_info = battle.weather.name
+        elif isinstance(battle.weather, dict):
+            weather_info = ", ".join([str(k) for k in battle.weather.keys()])
+        else:
+            weather_info = str(battle.weather)
         #Field information
-        field_info = battle.fields if battle.fields else "None"
+        if not battle.fields:
+            field_info = "None"
+        elif isinstance(battle.fields, dict):
+            field_info = ", ".join([str(k) for k in battle.fields.keys()])
+        else:
+            field_info = str(battle.fields)
         available_moves_info = ""
         if battle.available_moves:
             move_descriptions = []
@@ -252,7 +278,7 @@ class agent(Player):
                 effectiveness = self.calculate_type_effectiveness(move, opp_active)
                 effectiveness_text = ""
                 if effectiveness >= 2.0:
-                    effectiveness_text = f"[EXCELLENT / SUPER-EFFECTIVE (x{effectiveness})]"
+                    effectiveness_text = f"[CRITICAL-DAMAGE / SUPER-EFFECTIVE (x{effectiveness})]"
                 elif effectiveness == 0.0:
                     effectiveness_text = f"[USELESS / NO EFFECT (x0)]"
                 elif effectiveness <=  0.5:
@@ -309,6 +335,9 @@ class agent(Player):
         prompt = f"""
         
         You are a strategic Pokemon battle AI. Your task is to analyse the battle state and output the optimal move.
+        
+        The MCTS provides a simulation of future states. You MUST deeply analyse the "Predicted Battle Senario" to understand WHY a move has a certain "MCTS Win Probability".
+        DO NOT USE EXTERNAL KNOWLEDGE. Ignore inherent Pokemon types (e.g. Fire, Water) and rely ONLY on the provided "Effectiveness", "Type", and "Cat" (Physical/Special/Status).
 
         IMPORTANT:
             - Output MUST be a single valid JSON object
@@ -316,14 +345,12 @@ class agent(Player):
             - Do NOT use markdown
 
         [CRITICAL INSTRUCTIONS]
-        1. DO NOT USE EXTERNAL KNOWLEDGE. Ignore inherent Pokemon types (e.g. Fire, Water) and rely ONLY on the provided "Effectiveness", "Type", and "Cat" (Physical/Special/Status).
-        2. ONLY LOOK AT "Effectiveness", "Switch Advantage", and "MCTS Evaluation".
-        3. SELECTION LOGIC (ATTACK vs SWITCH):
-            - STEP 1: CHECK MCTS FIRST. If a move or switch has a high "MCTS Win Probability", you MUST prioritize it.
-            - STEP 2: If multiple actions have the same high Win Probability, you MUST choose the one with the lowest "Steps" to win as fast as possible.
-            - STEP 3: AVOID 0.0%. If an attack move has a "MCTS Win Probability: 0.0%", it means your Pokemon will faint. Do NOT use it.
-            - STEP 4: If all your attacks result in 0.0%, you MUST ATTACK with the move that has the highest attack power ("real_power").
-        4. The MCTS provides a simulation of future states. You MUST deeply analyse the "Predicted Battle Senario" to understand WHY a move has a certain "MCTS Win Probability".
+        You MUST evaluate the actions EXACTLY in this order:
+            1. FIND THE HIGHEST: Look at ALL available moves and switches. Find the absolute highest "MCTS Win Probability" percentage.
+            2. PERFECT SWITCH CHECK: Are there any Switches that share this EXACT highest win probability AND have the "[PERFECT-SWITCH]" advantage?
+            - If YES: You MUST choose that Switch.
+            3. If Step 2 is NO, and multiple actions share the highest win probability, you MUST choose the Attack with the lowest "Steps".
+            4. If and ONLY if ALL available actions have exactly 0.0% win probability, you MUST choose the Attack with the highest Power to deal damage.
 
         {{
             "task": "pokemon_battle_analysis",
@@ -346,7 +373,9 @@ class agent(Player):
 
             "output_requirements": {{
                 "schema": {{
-                    "reasoning": "string (CRITICAL: You MUST first write out the exact 'MCTS Win Probability' and analyse the 'Predicted Battle Senario'. Then explain your choice using move Type, Cat, and Effectiveness.)",
+                    "highest_prob_found": "string (Write the highest MCTS Win Probability percentage among all options)",
+                    "has_perfect_switch_tie": "boolean (Is there a [PERFECT-SWITCH] that shares this exact highest probability? true/false)",
+                    "reasoning": "string (Briefly explain your choice based on the critical instructions)",
                     "action": "attack | switch",
                     "attack": {{
                         "move_id":"string | null"

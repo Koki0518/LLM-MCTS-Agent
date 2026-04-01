@@ -22,6 +22,7 @@ class mcts_pokemon(Game):
         self.my_turn = None
         self.opp_turn = None
         self.gen_data = gen_data
+        self.num_turns = 0
         self.update_pokemon_state(is_my_side=True, pokemon=my_active)
         self.update_pokemon_state(is_my_side=False, pokemon=opp_active)
 
@@ -33,7 +34,7 @@ class mcts_pokemon(Game):
         RETURNS:
             Current state of the game
         """
-        return f"MYPOKEMON:{self.my_active}_MYHP:{self.my_hp}_OPPPOKEMON:{self.opp_active}_OPPHP:{self.opp_hp}_Turn:{self._current_player}_MYACT:{self.my_turn}_OPPACT:{self.opp_turn}"
+        return f"MYPOKEMON:{self.my_active}_MYHP:{self.my_hp}_OPPPOKEMON:{self.opp_active}_OPPHP:{self.opp_hp}_Turn:{self._current_player}_MYACT:{self.my_turn}_OPPACT:{self.opp_turn}_NumTurns:{self.num_turns}"
     
     def number_of_players(self) -> int:
         """
@@ -76,6 +77,7 @@ class mcts_pokemon(Game):
         else:
             self.opp_turn = action
             self.check_battle_state()
+            self.num_turns += 1
             self._current_player = 0
 
     def has_outcome(self) -> bool:
@@ -85,7 +87,7 @@ class mcts_pokemon(Game):
             OR
             False if game is still ongoing
         """
-        return self.my_hp <= 0 or self.opp_hp <= 0
+        return self.my_hp <= 0 or self.opp_hp <= 0 or self.num_turns >= 15
 
     def winner(self) -> List[int]:
         """
@@ -100,6 +102,13 @@ class mcts_pokemon(Game):
             return [0]
         elif self.my_hp <= 0 and self.opp_hp > 0:
             return [1]
+        elif self.num_turns >= 15:
+            if self.my_hp > self.opp_hp:
+                return [0]
+            elif self.my_hp < self.opp_hp:
+                return [1]
+            else:
+                return []
         else:
             return []
         

@@ -94,8 +94,8 @@ class MaxDamagePlayer(Player):
         
 
 async def main():
-    agent_config = AccountConfiguration("LLM_Fire_team", None)
-    opponent_config = AccountConfiguration("OpponentWaterteam", None)
+    agent_config = AccountConfiguration("my_team", None)
+    opponent_config = AccountConfiguration("opp_team", None)
 
     opponent_config = MaxDamagePlayer(
         battle_format = "gen8customgame",
