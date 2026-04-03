@@ -1,5 +1,7 @@
 import json
 import asyncio
+import logging
+import os
 from poke_env.player import Player
 from poke_env.battle import Battle 
 from poke_env import AccountConfiguration
@@ -43,7 +45,17 @@ class agent(Player):
                 "STEEL": ["ironhead", "flashcannon"],
                 "FAIRY": ["playrough", "moonblast"]
             }
-            print("Initialisation successful.")
+            self.logger = logging.getLogger(__name__)
+            self.logger.setLevel(logging.INFO)
+            if not self.logger.handlers:
+                stream_handler = logging.StreamHandler()
+                file_handler = logging.FileHandler("battle_log".txt, mode='a', encoding="utf-8")
+                formatter = logging.Formatter('%(message)s')
+                stream_handler.setFormatter(formatter)
+                file_handler.setFormatter(formatter)
+                self.logger.addHandler(stream_handler)
+                self.logger.addHandler(file_handler) 
+            self.logger.info("Initialisation successful.")
         except (ValueError, ConnectionError) as e:
             print(f"Initialisation failed: {e}")
             raise
@@ -159,15 +171,15 @@ class agent(Player):
         if battle.available_moves or battle.available_switches:
             mcts_results = await asyncio.to_thread(self.get_mcts_analysis, battle)
             #Print MCTS results ---
-            print(f"\n{'='*50}")
-            print(f"[MCTS DEBUG] Turn {battle.turn}")
-            print(f"{'='*50}")
+            self.logger.info(f"\n{'='*50}")
+            self.logger.info(f"[MCTS DEBUG] Turn {battle.turn}")
+            self.logger.info(f"{'='*50}")
             for index, data in mcts_results.items():
-                print(f"Action Index : {index}")
-                print(f"Win Prob     : {data['score'] * 100:.1f}%")
+                self.logger.info(f"Action Index : {index}")
+                self.logger.info(f"Win Prob     : {data['score'] * 100:.1f}%")
                 path = " ->\n  ".join([str(state).split("_Turn")[0] for state in data["procedure"]])
-                print(f"Trajectory   :\n  {path}")
-                print("-" * 50)
+                self.logger.info(f"Trajectory   :\n  {path}")
+                self.logger.info("-" * 50)
         #----------------------
         else:
             mcts_results = {}
@@ -184,7 +196,7 @@ class agent(Player):
                     decision = decision["output"]
                 reasoning = decision.get("reasoning")
                 if reasoning:
-                    print(f"\n[LLM Reasoning]: {reasoning}")
+                    self.logger.info(f"\n[LLM Reasoning]: {reasoning}")
                 action = decision.get("action")
                 move_map = {self.normalize(i.id): i for i in battle.available_moves}
                 switch_map = {self.normalize(s.species): s for s in battle.available_switches}
@@ -199,10 +211,10 @@ class agent(Player):
                     if move_id:
                         target_move = move_map.get(self.normalize(move_id))
                         if target_move:
-                            print(f"[Action]: Attack with {target_move.id}")
+                            self.logger.info(f"[Action]: Attack with {target_move.id}")
                             return self.create_order(target_move)
                         else:
-                            print(f"Move '{move_id}' not found in available moves")
+                            self.logger.info(f"Move '{move_id}' not found in available moves")
                     return self.choose_max_damage(battle)
                 #Switch
                 elif action == "switch":
@@ -215,19 +227,19 @@ class agent(Player):
                     if pokemon_name:
                         target_pokemon = switch_map.get(self.normalize(pokemon_name))
                         if target_pokemon:
-                            print(f"[Action]: Switch to {pokemon_name}")
+                            self.logger.info(f"[Action]: Switch to {pokemon_name}")
                             return self.create_order(target_pokemon)
                         else:
-                            print(f"Pokemon '{pokemon_name}' not found in switches")
+                            self.logger.info(f"Pokemon '{pokemon_name}' not found in switches")
                     return self.choose_random_move(battle)
 
             except json.JSONDecodeError as e:
-                print(f"JSON Decode Error: {e}")
+                self.logger.info(f"JSON Decode Error: {e}")
             except Exception as e:
-                print(f"Unexpected Error: {e}")
+                self.logger.info(f"Unexpected Error: {e}")
         return self.choose_max_damage(battle)    
 
-    # Helper method to normalize strings (removing spaces, dashes, lowercase)               
+    # Helper method to normalise strings (removing spaces, dashes, lowercase)               
     def normalize(self, s: str) -> str:
         return s.lower().replace("-", "").replace(" ", "")
     
@@ -247,8 +259,64 @@ class agent(Player):
             for move_id in self.fallback_moves_map["NORMAL"]:
                 guessed_moves.append(Move(move_id, gen=8)) 
         return guessed_moves[:4]
+    
+    #Battle Feedback from Gemini
+    async def gemini_feedback(self, battle: Battle):
+        if battle.won:
+            self.logger.info(f"\n Battle won. No feedback needed.")
+            open("battle_log.txt", "w").close()
+            return
+        self.logger.info(f"\n Battle lost. Obtaining the battle feedback from Gemini...")
+        battle_log_content = "No logs available"
+        if os.path.exists("battle_log.txt"):
+            with open("battle_log.txt", "r", encoding="utf-8") as f:
+                battle_log_content = f.read()
+        my_team = [p.species for p in battle.team.values()]
+        opponent_team = [p.species for p in battle.opponent_team.values()]
+        prompt = f"""
+
+        You are an expert Pokemon battle analyst.
+        Our AI agent just lost a battle. Below is the full battle log from the terminal.
+        
+        [MY TEAM]: {my_team}
+        [OPPONENT TEAM]: {opponent_team}
+
+        [Battle Log]: {battle_log_content}
+
+        Task: Analyse the Battle Log. Identify the exact strategic mistake, bad switch, hallucinations, or unexpected opponent counter-move that led to this loss.
+        Generate a short feedback to prevent this exact mistake against this opponent team in the future.
+        
+        Output format must be:
+        Feedback: [Short feedback about the improvement points]    
+        """
+        try:
+            try:
+                self.gemini_agent = llm_connection(llm='gemini-2.5-flash')
+                self.logger.info("Gemini initialisation successful.")
+            except (ValueError, ConnectionError) as e:
+                self.logger.error(f"Gemini initialisation failed: {e}")
+                raise
+            lesson = await asyncio.to_thread(self.gemini_agent.generate_text, prompt)
+            if not lesson:
+                lesson = "No feedback generated"
+            lesson_structured = lesson.strip().replace("\n", " ")
+            with open("feedbacks.txt", "a", encoding="utf-8") as f:
+                f.write(f"- {lesson_structured}\n")
+            self.logger.info(f"Feedback saved: {lesson_structured}")
+        except Exception as e:
+            self.logger.error(f"Feedback process failed: {e}")
+        finally:
+            open("battle_log.txt", "w").close()
+
 
     def create_prompt(self, battle:Battle, mcts_results: dict) -> str:
+        #--- For ICRL ---
+        feedback = "No previous feedbacks"
+        if os.path.exists("feedbacks.txt"):
+            with open("feedbacks.txt", "r", encoding="utf-8") as f:
+                lines = f.readlines()
+                feedback = "".join(lines[-3:]).strip()
+        #----------------
         my_active = battle.active_pokemon
         opp_active = battle.opponent_active_pokemon
         if opp_active:
@@ -351,6 +419,7 @@ class agent(Player):
             "input_data": {{
                 "your_pokemon": "{my_active.species} (HP: {my_active.current_hp_fraction * 100:.1f}%)",
                 "opponent_pokemon": "{opponent_pokemon_info}",
+                "past_battle_feedback": "{feedback}",
                 "battle_condition":{{
                     "weather": "{weather_info}",
                     "field": "{field_info}"
@@ -365,13 +434,14 @@ class agent(Player):
 
             "output_requirements": {{
                 "schema": {{
+                    "step0_recall_feedback": "string (Read 'past_battle_feedback'. Does it contain a rule about the current opponent_pokemon? If yes, briefly state the rule. If no, write NONE)",
                     "step1_highest_prob": "float (Extract ONLY the number of the absolute highest MCTS Win Probability. Do not include the % sign. e.g., 100.0)",
                     "step2_list_tied_actions": "string (List ALL moves and switches that share this exact highest probability)",
                     "step3_extract_switch_tags": "string (Look ONLY at the switches listed in step2. Write down their exact Switch Advantage tags. If no switches, write NONE)",
                     "step4_has_perfect_switch": "boolean (Based on step3, is the exact text '[PERFECT-SWITCH]' present? true/false)",
-                    "step5_is_zero": "boolean (Does step1_highest_prob equal zero? Write true if it is 0 or 0.0, otherwise false)",
+                    "step5_is_zero": "boolean (Does step1_highest_prob equal zero? Write true if it is 0.0, otherwise false)",
                     "step6_lowest_steps_value": "integer (Look at the Attack moves in step2. Extract ONLY the number of the lowest 'Steps' value among them. If no attacks, write 999)",
-                    "step7_choose_moves": "string (If step4 is true, state you will switch to that [PERFECT-SWITCH] Pokemon. If step5_is_zero is true, evaluate the attack moves to choose the one with the highest Power. Otherwise, choose the Attack from step2 that matches the steps in step6_lowest_steps_value.)",
+                    "step7_choose_moves": "string (If step0_recall_feedback warns against a specific action, avoid it. Otherwise:If step4_has_perfect_switch is true, state you will switch to that [PERFECT-SWITCH] Pokemon. If step5_is_zero is true, evaluate the attack moves to choose the one with the highest Power. Otherwise, choose the Attack from step2 that matches the steps in step6_lowest_steps_value.)",
                     "reasoning": "string (Briefly explain your choice based on step7)",
                     "action": "attack | switch",
                     "attack": {{
