@@ -116,6 +116,11 @@ async def main():
         % (llm_agent.n_won_battles)
     )
 
+    for battle_id, battle in llm_agent.battles.items():
+        if battle.finished:
+            print(f"Generating feedback for battle {battle_id}...")
+            await llm_agent.gemini_feedback(battle)
+
 if __name__ == "__main__":
     random.seed(42)
     asyncio.run(main())
