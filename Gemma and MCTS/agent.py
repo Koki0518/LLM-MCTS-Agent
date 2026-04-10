@@ -186,6 +186,9 @@ class agent(Player):
             mcts_results = {}
         best_moves = self.choose_best_move(battle, mcts_results)
         self.battle_logger.info(f"\n[DEBUG] best_moves: {json.dumps(best_moves, indent=2)}")
+        if best_moves.get("status") == "IN DANGER":
+            self.last_action_was_switch = False
+            return self.choose_max_damage(battle)
         prompt = self.create_prompt(battle, mcts_results, best_moves)
         response = await asyncio.to_thread(self.llm_agent.generate_text, prompt)
         #print(f"\n[DEBUG] Raw LLM Response: {response}")
@@ -318,7 +321,7 @@ class agent(Player):
             return {}
         # Extract ONLY the number of the absolute highest MCTS Win Probability
         highest_probability = max(data["score"] for data in mcts_results.values())
-        # Does step1_highest_prob equal zero? Write true if it is 0.0, otherwise false
+        # Check if the highest_probability is below 0.01 and add some info
         if highest_probability <= 0.01:
             return {"status": "IN DANGER", "highest_probability": 0.0, "attack": {}, "switch": {}}
         # List ALL moves and switches that share this exact highest probability
@@ -334,7 +337,9 @@ class agent(Player):
                 switch_idx = idx - num_moves
                 if switch_idx < len(battle.available_switches):
                     switch_pokemon = battle.available_switches[switch_idx]
-                    #tag = self.calculate_switch_advantages(switch_pokemon, battle.opponent_active_pokemon)
+                    tag = self.calculate_switch_advantages(switch_pokemon, battle.opponent_active_pokemon)
+                    if "[BAD-SWITCH" in tag:
+                        continue
                     switch[str(idx)] = {"pokemon": switch_pokemon.species, "mcts_score": data["score"]}
         return {
             "status": "NORMAL",
@@ -373,71 +378,73 @@ class agent(Player):
             field_info = ", ".join([str(k) for k in battle.fields.keys()])
         else:
             field_info = str(battle.fields)
-        # available_moves_info = ""
-        # if battle.available_moves:
-        #     move_descriptions = []
-        #     for i, move in enumerate(battle.available_moves):
-        #         effectiveness = self.calculate_type_effectiveness(move, opp_active)
-        #         effectiveness_text = ""
-        #         if effectiveness >= 2.0:
-        #             effectiveness_text = f"[CRITICAL-DAMAGE / SUPER-EFFECTIVE (x{effectiveness})]"
-        #         elif effectiveness == 0.0:
-        #             effectiveness_text = f"[USELESS / NO EFFECT (x0)]"
-        #         elif effectiveness <=  0.5:
-        #             effectiveness_text = f"[BAD / NOT VERY EFFECTIVE (x{effectiveness})]"
-        #         else:
-        #             effectiveness_text = f"[Normal (x{effectiveness})]"
-        #         #STAB: If a Pokémon uses a damaging move that has the same type as one of that Pokémon's types, the move's damage is increased by ×1.5
-        #         stab = 1.5 if move.type in my_active.types else 1.0
-        #         real_power = int(move.base_power * stab)
-        #         #print(real_power)
-        #         #mcts
-        #         mcts_data = mcts_results.get(i, None)
-        #         if mcts_data:
-        #             mcts_score = mcts_data["score"]
-        #             mcts_path_str = "->".join([state.split("_Turn")[0] for state in mcts_data["procedure"]])
-        #             steps = len(mcts_data["procedure"])
-        #             mcts_text = f"- MCTS Win Probability: {mcts_score * 100:.1f}% (Steps: {steps}) | Predicted Battle Senario: {mcts_path_str} -"
-        #         else:
-        #             mcts_text = "- MCTS Win Probability: Not evaluated -"
-        #         desc = (
-        #             f"- {move.id} (Power: {real_power}, Acc: {move.accuracy}, PP: {move.current_pp}/{move.max_pp}, Type: {move.type.name.upper()}, Cat: {move.category.name}, " 
-        #             f"Effectiveness: {effectiveness_text}) | MCTS Evaluation: {mcts_text}"
-        #         )       
-        #         move_descriptions.append(desc)
-        #     available_moves_info = "\n".join(move_descriptions)
-        # else:
-        #     available_moves_info += "- None (Must switch or use an item)"
+        available_moves_info = ""
+        if battle.available_moves:
+            move_descriptions = []
+            for i, move in enumerate(battle.available_moves):
+                effectiveness = self.calculate_type_effectiveness(move, opp_active)
+                effectiveness_text = ""
+                if effectiveness >= 2.0:
+                    effectiveness_text = f"[CRITICAL-DAMAGE / SUPER-EFFECTIVE (x{effectiveness})]"
+                elif effectiveness == 0.0:
+                    effectiveness_text = f"[USELESS / NO EFFECT (x0)]"
+                elif effectiveness <=  0.5:
+                    effectiveness_text = f"[BAD / NOT VERY EFFECTIVE (x{effectiveness})]"
+                else:
+                    effectiveness_text = f"[Normal (x{effectiveness})]"
+                #STAB: If a Pokémon uses a damaging move that has the same type as one of that Pokémon's types, the move's damage is increased by ×1.5
+                stab = 1.5 if move.type in my_active.types else 1.0
+                real_power = int(move.base_power * stab)
+                #print(real_power)
+                #mcts
+                mcts_data = mcts_results.get(i, None)
+                if mcts_data:
+                    mcts_score = mcts_data["score"]
+                    mcts_path_str = "->".join([state.split("_Turn")[0] for state in mcts_data["procedure"]])
+                    steps = len(mcts_data["procedure"])
+                    mcts_text = f"- MCTS Win Probability: {mcts_score * 100:.1f}% (Steps: {steps}) | Predicted Battle Senario: {mcts_path_str} -"
+                else:
+                    mcts_text = "- MCTS Win Probability: Not evaluated -"
+                desc = (
+                    f"- {move.id} (Power: {real_power}, Acc: {move.accuracy}, PP: {move.current_pp}/{move.max_pp}, Type: {move.type.name.upper()}, Cat: {move.category.name}, " 
+                    f"Effectiveness: {effectiveness_text}) | MCTS Evaluation: {mcts_text}"
+                )       
+                move_descriptions.append(desc)
+            available_moves_info = "\n".join(move_descriptions)
+        else:
+            available_moves_info += "- None (Must switch or use an item)"
 
-        # available_switches_info = ""
-        # num_moves = len(battle.available_moves) if battle.available_moves else 0
-        # if battle.available_switches:
-        #     available_switches = []
-        #     for j, pkmn in enumerate(battle.available_switches):
-        #         switch_advantage_score = self.calculate_switch_advantages(pkmn, opp_active)
-        #         #mcts
-        #         mcts_data = mcts_results.get(num_moves+j, None)
-        #         if mcts_data:
-        #             mcts_score = mcts_data["score"]
-        #             mcts_path_str = "->".join([state.split("_Turn")[0] for state in mcts_data["procedure"]])
-        #             steps = len(mcts_data["procedure"])
-        #             mcts_text = f"- MCTS Win Probability: {mcts_score * 100:.1f}% (Steps: {steps}) | Predicted Battle Senario: {mcts_path_str} -"
-        #         else:
-        #             mcts_text = "- MCTS Win Probability: Not evaluated -"
-        #         info = (
-        #             f"- {pkmn.species} (HP: {pkmn.current_hp_fraction * 100:.1f}%, "
-        #             f"Switch Advantage: {switch_advantage_score}) | MCTS Evaluation: {mcts_text}"
-        #         )
-        #         available_switches.append(info)
-        #     available_switches_info = "\n".join(available_switches)
-        # else:
-        #     available_switches_info += "- None"
+        available_switches_info = ""
+        num_moves = len(battle.available_moves) if battle.available_moves else 0
+        if battle.available_switches:
+            available_switches = []
+            for j, pkmn in enumerate(battle.available_switches):
+                switch_advantage_score = self.calculate_switch_advantages(pkmn, opp_active)
+                #mcts
+                mcts_data = mcts_results.get(num_moves+j, None)
+                if mcts_data:
+                    mcts_score = mcts_data["score"]
+                    #mcts_path_str = "->".join([state.split("_Turn")[0] for state in mcts_data["procedure"]])
+                    steps = len(mcts_data["procedure"])
+                    mcts_text = f"- MCTS Win Probability: {mcts_score * 100:.1f}% (Steps: {steps}) | Predicted Battle Senario: {mcts_path_str} -"
+                else:
+                    mcts_text = "- MCTS Win Probability: Not evaluated -"
+                info = (
+                    f"- {pkmn.species} (HP: {pkmn.current_hp_fraction * 100:.1f}%, "
+                    f"Switch Advantage: {switch_advantage_score}) | MCTS Evaluation: {mcts_text}"
+                )
+                available_switches.append(info)
+            available_switches_info = "\n".join(available_switches)
+        else:
+            available_switches_info += "- None"
         
         #IBM Style
         prompt = f"""
         
         You are a strategic Pokemon battle AI. Your task is to analyse the battle state and output the optimal move.
         
+        DO NOT USE EXTERNAL KNOWLEDGE. Ignore inherent Pokemon types (e.g. Fire, Water) and rely ONLY on the provided "Effectiveness", "Type", and "Cat" (Physical/Special/Status).
+
         [INSTRUCTION]
         Rule 1: If the 'switch' dictionary is NOT empty, you MUST choose 'switch'.
         Rule 2: If the 'switch' dictionary is empty, you MUST choose 'attack'.
@@ -454,12 +461,16 @@ class agent(Player):
                     "weather": "{weather_info}",
                     "field": "{field_info}"
                 }},
-                "best_moves": {json.dumps(best_moves)}
+                "best_moves": {json.dumps(best_moves)},
+                "detailed_analysis": {{
+                    "available_moves": "{available_moves_info.replace(chr(10), ' / ')}",
+                    "available_switches": "{available_switches_info.replace(chr(10), ' / ')}"
+                }}
             }},
 
             "output_requirements": {{
                 "schema": {{
-                    "reasoning": "string (First, state if the 'switch' dictionary is empty or not. Second, explain your choice based strictly on the INSTRUCTION rules.)",
+                    "reasoning": "string (First, state if the 'switch' dictionary is empty or not. Second, explain your choice based strictly on the INSTRUCTION rules. Third, look at 'detailed_analysis' and explain WHY your chosen attack/switch is the best)",
                     "action": "attack | switch",
                     "attack": {{
                         "move_id":"string | null"
