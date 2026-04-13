@@ -12,6 +12,7 @@ from poke_env.battle.move import Move
 
 try:
     from llmConnection import LLMConnection as llm_connection
+    from geminiConnection import GeminiConnection as gemini_connection
 except ImportError:
     print("LLMConnection.py cannot be found.")
     exit()
@@ -299,7 +300,7 @@ class agent(Player):
         """
         try:
             try:
-                self.gemini_agent = llm_connection(llm='gemini-2.5-flash')
+                self.gemini_agent = gemini_connection(llm='gemini-2.5-flash')
                 self.battle_logger.info("Gemini initialisation successful.")
             except (ValueError, ConnectionError) as e:
                 self.battle_logger.error(f"Gemini initialisation failed: {e}")
