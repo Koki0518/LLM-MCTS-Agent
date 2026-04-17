@@ -109,17 +109,17 @@ async def main():
         account_configuration = agent_config
     )
 
-    await llm_agent.battle_against(opponent_config, n_battles=2)
+    await llm_agent.battle_against(opponent_config, n_battles=50)
 
     print(
-        "LLM agent won %d / 2 battles"
+        "LLM agent won %d / 50 battles"
         % (llm_agent.n_won_battles)
     )
 
-    for battle_id, battle in llm_agent.battles.items():
-        if battle.finished:
-            print(f"Generating feedback for battle {battle_id}...")
-            await llm_agent.gemini_feedback(battle)
+    # for battle_id, battle in llm_agent.battles.items():
+    #     if battle.finished:
+    #         print(f"Generating feedback for battle {battle_id}...")
+    #         await llm_agent.gemini_feedback(battle)
 
 if __name__ == "__main__":
     random.seed(42)

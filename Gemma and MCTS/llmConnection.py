@@ -4,7 +4,7 @@ import json
 from llama_cpp import Llama
 
 class LLMConnection:
-    def __init__(self, gemma_folder="Gemma", llm_path = 'gemma-3-4b-it-q4_0.gguf'):
+    def __init__(self, gemma_folder="Gemma", llm_path = 'google_gemma-4-E4B-it-Q8_0.gguf'):
         self.llm_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), gemma_folder, llm_path)
         if not os.path.exists(self.llm_path):
             raise FileNotFoundError(f"{self.llm_path} is not found")

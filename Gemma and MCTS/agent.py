@@ -2,6 +2,7 @@ import json
 import asyncio
 import logging
 import os
+os.environ['TQDM_DISABLE'] = '1'
 from poke_env.player import Player
 from poke_env.battle import Battle 
 from poke_env import AccountConfiguration
@@ -173,20 +174,20 @@ class agent(Player):
         if battle.available_moves or battle.available_switches:
             mcts_results = await asyncio.to_thread(self.get_mcts_analysis, battle)
             #Print MCTS results ---
-            self.battle_logger.info(f"\n{'='*50}")
-            self.battle_logger.info(f"[MCTS DEBUG] Turn {battle.turn}")
-            self.battle_logger.info(f"{'='*50}")
-            for index, data in mcts_results.items():
-                self.battle_logger.info(f"Action Index : {index}")
-                self.battle_logger.info(f"Win Prob     : {data['score'] * 100:.1f}%")
-                path = " ->\n  ".join([str(state).split("_Turn")[0] for state in data["procedure"]])
-                self.battle_logger.info(f"Trajectory   :\n  {path}")
-                self.battle_logger.info("-" * 50)
+            # self.battle_logger.info(f"\n{'='*50}")
+            # self.battle_logger.info(f"[MCTS DEBUG] Turn {battle.turn}")
+            # self.battle_logger.info(f"{'='*50}")
+            # for index, data in mcts_results.items():
+            #     self.battle_logger.info(f"Action Index : {index}")
+            #     self.battle_logger.info(f"Win Prob     : {data['score'] * 100:.1f}%")
+            #     path = " ->\n  ".join([str(state).split("_Turn")[0] for state in data["procedure"]])
+            #     self.battle_logger.info(f"Trajectory   :\n  {path}")
+            #     self.battle_logger.info("-" * 50)
         #----------------------
         else:
             mcts_results = {}
         best_moves = self.choose_best_move(battle, mcts_results)
-        self.battle_logger.info(f"\n[DEBUG] best_moves: {json.dumps(best_moves, indent=2)}")
+        #self.battle_logger.info(f"\n[DEBUG] best_moves: {json.dumps(best_moves, indent=2)}")
         if best_moves.get("status") == "IN DANGER":
             self.last_action_was_switch = False
             return self.choose_max_damage(battle)
@@ -417,7 +418,7 @@ class agent(Player):
 
         available_switches_info = ""
         num_moves = len(battle.available_moves) if battle.available_moves else 0
-        if battle.available_switches:
+        if battle.available_switches and not self.last_action_was_switch:
             available_switches = []
             for j, pkmn in enumerate(battle.available_switches):
                 switch_advantage_score = self.calculate_switch_advantages(pkmn, opp_active)
