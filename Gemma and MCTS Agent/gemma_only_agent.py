@@ -73,8 +73,14 @@ class gemma_only_agent(Player):
 
 
     async def choose_move(self, battle:Battle):
+        if not battle.available_moves and battle.available_switches:
+            return self.create_order(battle.available_switches[0])
         prompt = self.create_prompt(battle)
-        response = await asyncio.to_thread(self.llm_agent.generate_text, prompt)
+        if hasattr(self.llm_agent, 'lock'):
+            async with self.llm_agent.lock:
+                response = await asyncio.to_thread(self.llm_agent.generate_text, prompt)
+        else:
+            response = await asyncio.to_thread(self.llm_agent.generate_text, prompt)
         #print(f"\n[DEBUG] Raw LLM Response: {response}")
         #Chooose Moves based on reponse 
         if response:
@@ -86,7 +92,7 @@ class gemma_only_agent(Player):
                     decision = decision["output"]
                 reasoning = decision.get("reasoning")
                 if reasoning:
-                    self.battle_logger.info(f"\n[LLM Reasoning]: {reasoning}")
+                    self.battle_logger.info(f"\n[LLM Reasoning (Gemma-Only Agent)]: {reasoning}")
                 action = decision.get("action")
                 move_map = {self.normalize(i.id): i for i in battle.available_moves}
                 switch_map = {self.normalize(s.species): s for s in battle.available_switches}
@@ -101,7 +107,7 @@ class gemma_only_agent(Player):
                     if move_id:
                         target_move = move_map.get(self.normalize(move_id))
                         if target_move:
-                            self.battle_logger.info(f"[Action]: Attack with {target_move.id}")
+                            self.battle_logger.info(f"[Action (Gemma-Only Agent)]: Attack with {target_move.id}")
                             return self.create_order(target_move)
                         else:
                             self.battle_logger.info(f"Move '{move_id}' not found in available moves")
@@ -117,7 +123,7 @@ class gemma_only_agent(Player):
                     if pokemon_name:
                         target_pokemon = switch_map.get(self.normalize(pokemon_name))
                         if target_pokemon:
-                            self.battle_logger.info(f"[Action]: Switch to {pokemon_name}")
+                            self.battle_logger.info(f"[Action (Gemma-Only Agent)]: Switch to {pokemon_name}")
                             return self.create_order(target_pokemon)
                         else:
                             self.battle_logger.info(f"Pokemon '{pokemon_name}' not found in switches")
@@ -140,10 +146,22 @@ class gemma_only_agent(Player):
             opponent_pokemon_info = f"Opponent_pokemon (HP: {opponent.current_hp_fraction * 100:.1f}%)"
         else:
             opponent_pokemon_info = "Unknown"
-        #Weather information
-        weather_info = battle.weather.name if battle.weather else "None"
+         #Weather information
+        if not battle.weather:
+            weather_info = "None"
+        elif hasattr(battle.weather, 'name'):
+            weather_info = battle.weather.name
+        elif isinstance(battle.weather, dict):
+            weather_info = ", ".join([str(k) for k in battle.weather.keys()])
+        else:
+            weather_info = str(battle.weather)
         #Field information
-        field_info = battle.fields if battle.fields else "None"
+        if not battle.fields:
+            field_info = "None"
+        elif isinstance(battle.fields, dict):
+            field_info = ", ".join([str(k) for k in battle.fields.keys()])
+        else:
+            field_info = str(battle.fields)
         available_moves_info = ""
         if battle.available_moves:
             move_descriptions = []

@@ -22,10 +22,11 @@ except ImportError:
 class agent(Player):
     #*args and **kwargs allow functions to accept a unknown number of arguments
     def __init__(self, *args, **kwargs):
+        llm_instance = kwargs.pop("llm_instance", None)
         super().__init__(*args, **kwargs)
         self.last_action_was_switch = False
         try:
-            self.llm_agent = llm_connection()
+            self.llm_agent = llm_instance if llm_instance else llm_connection()
             self.gen_data = GenData.from_gen(8)
             #To guess the opponent's move when it is unknown
             self.fallback_moves_map = {
@@ -192,7 +193,11 @@ class agent(Player):
             self.last_action_was_switch = False
             return self.choose_max_damage(battle)
         prompt = self.create_prompt(battle, mcts_results, best_moves)
-        response = await asyncio.to_thread(self.llm_agent.generate_text, prompt)
+        if hasattr(self.llm_agent, 'lock'):
+            async with self.llm_agent.lock:
+                response = await asyncio.to_thread(self.llm_agent.generate_text, prompt)
+        else:
+            response = await asyncio.to_thread(self.llm_agent.generate_text, prompt)
         #print(f"\n[DEBUG] Raw LLM Response: {response}")
         #Chooose Moves based on reponse 
         if response:
@@ -204,7 +209,7 @@ class agent(Player):
                     decision = decision["output"]
                 reasoning = decision.get("reasoning")
                 if reasoning:
-                    self.battle_logger.info(f"\n[LLM Reasoning]: {reasoning}")
+                    self.battle_logger.info(f"\n[LLM Reasoning (Gemma and MCTS Agent)]: {reasoning}")
                 action = decision.get("action")
                 move_map = {self.normalize(i.id): i for i in battle.available_moves}
                 switch_map = {self.normalize(s.species): s for s in battle.available_switches}
@@ -219,7 +224,7 @@ class agent(Player):
                     if move_id:
                         target_move = move_map.get(self.normalize(move_id))
                         if target_move:
-                            self.battle_logger.info(f"[Action]: Attack with {target_move.id}")
+                            self.battle_logger.info(f"[Action (Gemma and MCTS Agent)]: Attack with {target_move.id}")
                             self.last_action_was_switch = False
                             return self.create_order(target_move)
                         else:
@@ -236,7 +241,7 @@ class agent(Player):
                     if pokemon_name:
                         target_pokemon = switch_map.get(self.normalize(pokemon_name))
                         if target_pokemon:
-                            self.battle_logger.info(f"[Action]: Switch to {pokemon_name}")
+                            self.battle_logger.info(f"[Action (Gemma and MCTS Agent)]: Switch to {pokemon_name}")
                             self.last_action_was_switch = True
                             return self.create_order(target_pokemon)
                         else:

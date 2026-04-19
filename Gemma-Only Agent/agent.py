@@ -16,10 +16,9 @@ except ImportError:
 class agent(Player):
     #*args and **kwargs allow functions to accept a unknown number of arguments
     def __init__(self, *args, **kwargs):
-        llm_instance = kwargs.pop("llm_instance", None)
         super().__init__(*args, **kwargs)
         try:
-            self.llm_agent = llm_instance if llm_instance else llm_connection()
+            self.llm_agent = llm_connection()
             self.gen_data = GenData.from_gen(8)
             self.battle_logger = logging.getLogger(__name__)
             self.battle_logger.setLevel(logging.INFO)

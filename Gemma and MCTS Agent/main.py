@@ -51,40 +51,78 @@ IVs: 0 Atk
 """
 
 opponent_team = """
-Infernape @ Focus Sash
-Ability: Blaze
+Charizard @ Life Orb
+Ability: Solar Power
 Level: 50
-Tera Type: Electric
-EVs: 252 Atk / 4 SpA / 252 Spe
+Tera Type: Grass
+EVs: 252 SpA / 4 SpD / 252 Spe
 Naive Nature
-- Close Combat
-- Grass Knot
-- Mach Punch
-- Overheat
-
-Empoleon @ Shuca Berry
-Ability: Competitive
-Level: 50
-Tera Type: Flying
-EVs: 252 HP / 4 Def / 252 SpA
-Calm Nature
 IVs: 0 Atk
+- Sunny Day
+- Solar Beam
+- Fire Blast
 - Air Slash
-- Flash Cannon
-- Roost
-- Grass Knot
 
-Torterra @ Yache Berry
-Ability: Overgrow
+Blastoise @ White Herb
+Ability: Torrent
 Level: 50
-Tera Type: Rock
-EVs: 252 HP / 252 Atk / 4 SpD
-Adamant Nature
-- Wood Hammer
-- Earthquake
-- Stone Edge
+Tera Type: Steel
+EVs: 252 SpA / 4 SpD / 252 Spe
+Modest Nature
+IVs: 0 Atk
+- Aqua Jet
+- Surf
+- Ice Beam
+- Aura Sphere 
+
+Venusaur @ Black Sludge
+Ability: Chlorophyll
+Level: 50
+Tera Type: Ground
+EVs: 252 SpA / 4 SpD / 252 Spe
+Modest Nature
+IVs: 0 Atk
+- Energy Ball
+- Sludge Bomb
+- Earth Power
 - Synthesis
 """
+
+# opponent_team = """
+# Infernape @ Focus Sash
+# Ability: Blaze
+# Level: 50
+# Tera Type: Electric
+# EVs: 252 Atk / 4 SpA / 252 Spe
+# Naive Nature
+# - Close Combat
+# - Grass Knot
+# - Mach Punch
+# - Overheat
+
+# Empoleon @ Shuca Berry
+# Ability: Competitive
+# Level: 50
+# Tera Type: Flying
+# EVs: 252 HP / 4 Def / 252 SpA
+# Calm Nature
+# IVs: 0 Atk
+# - Air Slash
+# - Flash Cannon
+# - Roost
+# - Grass Knot
+
+# Torterra @ Yache Berry
+# Ability: Overgrow
+# Level: 50
+# Tera Type: Rock
+# EVs: 252 HP / 252 Atk / 4 SpD
+# Adamant Nature
+# - Wood Hammer
+# - Earthquake
+# - Stone Edge
+# - Synthesis
+# """
 
 
 # class MaxDamagePlayer(Player):
@@ -100,6 +138,7 @@ async def main():
     agent_config = AccountConfiguration("llm_mcts_team", None)
     opponent_config = AccountConfiguration("gemma_only_team", None)
     shared_llm = llm_connection()
+    shared_llm.lock = asyncio.Lock()
 
     # opponent_config = MaxDamagePlayer(
     #     battle_format = "gen8customgame",
