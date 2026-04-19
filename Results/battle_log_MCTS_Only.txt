@@ -1,0 +1,692 @@
+Initialisation successful.
+
+========================================
+  [ 1 / 50 ] Battle is started 
+========================================
+Attack with icebeam (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 100.0%)
+Fallback triggered.
+Attack with sunnyday (Win Prob: 0.0%)
+Attack with energyball (Win Prob: 0.0%)
+Attack with energyball (Win Prob: 0.0%)
+
+========================================
+  [ 2 / 50 ] Battle is started 
+========================================
+Attack with fireblast (Win Prob: 100.0%)
+Attack with airslash (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 100.0%)
+Fallback triggered.
+Attack with aurasphere (Win Prob: 99.9%)
+Attack with surf (Win Prob: 99.9%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+
+========================================
+  [ 3 / 50 ] Battle is started 
+========================================
+Attack with icebeam (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 100.0%)
+Fallback triggered.
+Attack with airslash (Win Prob: 0.1%)
+Attack with energyball (Win Prob: 100.0%)
+Attack with earthpower (Win Prob: 100.0%)
+Attack with earthpower (Win Prob: 100.0%)
+
+========================================
+  [ 4 / 50 ] Battle is started 
+========================================
+Attack with fireblast (Win Prob: 100.0%)
+Switch to venusaur (Win Prob: 99.8%)
+Switch to blastoise (Win Prob: 99.6%)
+Attack with aurasphere (Win Prob: 99.8%)
+Attack with aurasphere (Win Prob: 99.9%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 0.0%)
+Attack with aquajet (Win Prob: 0.0%)
+Attack with fireblast (Win Prob: 100.0%)
+
+========================================
+  [ 5 / 50 ] Battle is started 
+========================================
+Attack with fireblast (Win Prob: 100.0%)
+Switch to venusaur (Win Prob: 99.7%)
+Switch to blastoise (Win Prob: 99.9%)
+Attack with aurasphere (Win Prob: 99.6%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 0.0%)
+Attack with aquajet (Win Prob: 0.0%)
+Switch to charizard (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 100.0%)
+Fallback triggered.
+
+========================================
+  [ 6 / 50 ] Battle is started 
+========================================
+Switch to blastoise (Win Prob: 99.8%)
+Attack with icebeam (Win Prob: 99.7%)
+Attack with aquajet (Win Prob: 99.7%)
+Attack with surf (Win Prob: 99.7%)
+Attack with aquajet (Win Prob: 0.0%)
+Attack with sunnyday (Win Prob: 99.9%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with sunnyday (Win Prob: 0.0%)
+Attack with sunnyday (Win Prob: 0.0%)
+Attack with energyball (Win Prob: 0.0%)
+Attack with energyball (Win Prob: 0.0%)
+Attack with energyball (Win Prob: 0.0%)
+
+========================================
+  [ 7 / 50 ] Battle is started 
+========================================
+Switch to charizard (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with airslash (Win Prob: 100.0%)
+Switch to blastoise (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 99.8%)
+Attack with aurasphere (Win Prob: 99.9%)
+Attack with aurasphere (Win Prob: 100.0%)
+
+========================================
+  [ 8 / 50 ] Battle is started 
+========================================
+Switch to blastoise (Win Prob: 96.7%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with surf (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 0.0%)
+Attack with solarbeam (Win Prob: 0.0%)
+Attack with sunnyday (Win Prob: 0.0%)
+Attack with energyball (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 100.0%)
+
+========================================
+  [ 9 / 50 ] Battle is started 
+========================================
+Attack with earthpower (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 100.0%)
+Fallback triggered.
+Switch to blastoise (Win Prob: 99.7%)
+Attack with surf (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+Attack with icebeam (Win Prob: 0.1%)
+Attack with energyball (Win Prob: 100.0%)
+
+========================================
+  [ 10 / 50 ] Battle is started 
+========================================
+Attack with surf (Win Prob: 99.2%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with surf (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 99.9%)
+Attack with solarbeam (Win Prob: 99.9%)
+Fallback triggered.
+Attack with airslash (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+
+========================================
+  [ 11 / 50 ] Battle is started 
+========================================
+Switch to blastoise (Win Prob: 99.0%)
+Attack with surf (Win Prob: 99.8%)
+Attack with aurasphere (Win Prob: 99.9%)
+Attack with aurasphere (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 0.0%)
+Attack with solarbeam (Win Prob: 0.0%)
+Attack with sunnyday (Win Prob: 0.0%)
+Attack with surf (Win Prob: 100.0%)
+
+========================================
+  [ 12 / 50 ] Battle is started 
+========================================
+Switch to charizard (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with airslash (Win Prob: 100.0%)
+Switch to blastoise (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 99.8%)
+Switch to venusaur (Win Prob: 99.8%)
+Attack with earthpower (Win Prob: 99.9%)
+Attack with earthpower (Win Prob: 100.0%)
+
+========================================
+  [ 13 / 50 ] Battle is started 
+========================================
+Attack with surf (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 99.8%)
+Attack with surf (Win Prob: 99.9%)
+Attack with aurasphere (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+
+========================================
+  [ 14 / 50 ] Battle is started 
+========================================
+Attack with surf (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 99.8%)
+Attack with surf (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+
+========================================
+  [ 15 / 50 ] Battle is started 
+========================================
+Attack with sludgebomb (Win Prob: 100.0%)
+Attack with sludgebomb (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 100.0%)
+Switch to blastoise (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 0.5%)
+Attack with surf (Win Prob: 100.0%)
+
+========================================
+  [ 16 / 50 ] Battle is started 
+========================================
+Switch to charizard (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with airslash (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 100.0%)
+Switch to blastoise (Win Prob: 99.6%)
+Attack with aquajet (Win Prob: 99.8%)
+Attack with aquajet (Win Prob: 99.8%)
+Switch to venusaur (Win Prob: 0.0%)
+Attack with energyball (Win Prob: 0.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with surf (Win Prob: 100.0%)
+
+========================================
+  [ 17 / 50 ] Battle is started 
+========================================
+Switch to charizard (Win Prob: 99.9%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with airslash (Win Prob: 100.0%)
+Attack with sunnyday (Win Prob: 0.0%)
+Attack with energyball (Win Prob: 100.0%)
+Switch to blastoise (Win Prob: 99.7%)
+Attack with aquajet (Win Prob: 99.8%)
+Attack with aurasphere (Win Prob: 99.9%)
+Attack with surf (Win Prob: 99.9%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 100.0%)
+
+========================================
+  [ 18 / 50 ] Battle is started 
+========================================
+Attack with airslash (Win Prob: 99.9%)
+Attack with solarbeam (Win Prob: 100.0%)
+Fallback triggered.
+Attack with aquajet (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 99.9%)
+Attack with surf (Win Prob: 99.8%)
+Attack with icebeam (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Switch to venusaur (Win Prob: 0.3%)
+Attack with energyball (Win Prob: 100.0%)
+Attack with sludgebomb (Win Prob: 100.0%)
+
+========================================
+  [ 19 / 50 ] Battle is started 
+========================================
+Attack with surf (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 1.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 99.9%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+
+========================================
+  [ 20 / 50 ] Battle is started 
+========================================
+Attack with energyball (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Switch to venusaur (Win Prob: 0.0%)
+Attack with airslash (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 0.0%)
+Attack with icebeam (Win Prob: 100.0%)
+
+========================================
+  [ 21 / 50 ] Battle is started 
+========================================
+Attack with airslash (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 100.0%)
+Fallback triggered.
+Attack with fireblast (Win Prob: 100.0%)
+Switch to blastoise (Win Prob: 99.9%)
+Attack with surf (Win Prob: 99.7%)
+Attack with aurasphere (Win Prob: 99.9%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+
+========================================
+  [ 22 / 50 ] Battle is started 
+========================================
+Attack with solarbeam (Win Prob: 99.9%)
+Fallback triggered.
+Attack with airslash (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Switch to blastoise (Win Prob: 99.7%)
+Attack with aquajet (Win Prob: 99.8%)
+Attack with aquajet (Win Prob: 99.7%)
+Attack with aurasphere (Win Prob: 99.8%)
+Switch to venusaur (Win Prob: 99.9%)
+Attack with earthpower (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 100.0%)
+
+========================================
+  [ 23 / 50 ] Battle is started 
+========================================
+Attack with solarbeam (Win Prob: 99.6%)
+Fallback triggered.
+Switch to blastoise (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 99.9%)
+Attack with energyball (Win Prob: 100.0%)
+Attack with earthpower (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 0.0%)
+Attack with surf (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+
+========================================
+  [ 24 / 50 ] Battle is started 
+========================================
+Attack with energyball (Win Prob: 99.9%)
+Switch to blastoise (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 99.7%)
+Attack with aquajet (Win Prob: 0.0%)
+Attack with sunnyday (Win Prob: 99.9%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 0.0%)
+
+========================================
+  [ 25 / 50 ] Battle is started 
+========================================
+Attack with icebeam (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 100.0%)
+Attack with sludgebomb (Win Prob: 0.1%)
+Attack with airslash (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 100.0%)
+Fallback triggered.
+Attack with fireblast (Win Prob: 0.0%)
+Attack with fireblast (Win Prob: 100.0%)
+
+========================================
+  [ 26 / 50 ] Battle is started 
+========================================
+Attack with sludgebomb (Win Prob: 0.0%)
+Attack with surf (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 0.4%)
+Switch to charizard (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 0.0%)
+Switch to blastoise (Win Prob: 99.9%)
+Attack with surf (Win Prob: 99.9%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 0.0%)
+Attack with fireblast (Win Prob: 100.0%)
+
+========================================
+  [ 27 / 50 ] Battle is started 
+========================================
+Switch to charizard (Win Prob: 99.9%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with airslash (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Switch to blastoise (Win Prob: 99.9%)
+Attack with surf (Win Prob: 99.9%)
+Attack with aurasphere (Win Prob: 99.9%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+
+========================================
+  [ 28 / 50 ] Battle is started 
+========================================
+Switch to blastoise (Win Prob: 99.0%)
+Attack with surf (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Switch to venusaur (Win Prob: 99.2%)
+Switch to charizard (Win Prob: 99.7%)
+Attack with sunnyday (Win Prob: 0.0%)
+Attack with aquajet (Win Prob: 99.8%)
+Switch to venusaur (Win Prob: 0.0%)
+Attack with energyball (Win Prob: 0.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+
+========================================
+  [ 29 / 50 ] Battle is started 
+========================================
+Switch to blastoise (Win Prob: 99.5%)
+Attack with aurasphere (Win Prob: 99.9%)
+Switch to charizard (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 100.0%)
+Fallback triggered.
+Attack with surf (Win Prob: 0.1%)
+Attack with aquajet (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 0.0%)
+Attack with sludgebomb (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 100.0%)
+
+========================================
+  [ 30 / 50 ] Battle is started 
+========================================
+Attack with surf (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+Attack with icebeam (Win Prob: 99.4%)
+Attack with aurasphere (Win Prob: 99.9%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+
+========================================
+  [ 31 / 50 ] Battle is started 
+========================================
+Switch to blastoise (Win Prob: 99.8%)
+Attack with surf (Win Prob: 99.9%)
+Attack with aurasphere (Win Prob: 99.9%)
+Switch to charizard (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Switch to blastoise (Win Prob: 0.0%)
+Attack with aquajet (Win Prob: 0.0%)
+Switch to venusaur (Win Prob: 99.8%)
+Attack with energyball (Win Prob: 0.0%)
+Attack with energyball (Win Prob: 0.0%)
+Attack with airslash (Win Prob: 100.0%)
+
+========================================
+  [ 32 / 50 ] Battle is started 
+========================================
+Attack with sunnyday (Win Prob: 99.6%)
+Attack with fireblast (Win Prob: 99.9%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with sunnyday (Win Prob: 0.0%)
+Switch to blastoise (Win Prob: 100.0%)
+Attack with surf (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+
+========================================
+  [ 33 / 50 ] Battle is started 
+========================================
+Switch to charizard (Win Prob: 99.9%)
+Attack with airslash (Win Prob: 100.0%)
+Attack with sunnyday (Win Prob: 0.0%)
+Attack with energyball (Win Prob: 100.0%)
+Switch to blastoise (Win Prob: 99.9%)
+Attack with surf (Win Prob: 99.8%)
+Attack with aquajet (Win Prob: 99.6%)
+Attack with icebeam (Win Prob: 99.7%)
+Attack with aurasphere (Win Prob: 99.8%)
+Attack with earthpower (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 0.1%)
+Attack with energyball (Win Prob: 100.0%)
+
+========================================
+  [ 34 / 50 ] Battle is started 
+========================================
+Switch to charizard (Win Prob: 99.9%)
+Attack with airslash (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 0.0%)
+Attack with aurasphere (Win Prob: 99.8%)
+Attack with surf (Win Prob: 100.0%)
+Switch to venusaur (Win Prob: 100.0%)
+Attack with earthpower (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with icebeam (Win Prob: 0.1%)
+
+========================================
+  [ 35 / 50 ] Battle is started 
+========================================
+Switch to blastoise (Win Prob: 99.6%)
+Attack with aurasphere (Win Prob: 99.8%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with airslash (Win Prob: 0.0%)
+Attack with solarbeam (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 0.0%)
+Attack with aquajet (Win Prob: 100.0%)
+
+========================================
+  [ 36 / 50 ] Battle is started 
+========================================
+Attack with earthpower (Win Prob: 99.9%)
+Attack with sludgebomb (Win Prob: 99.9%)
+Attack with energyball (Win Prob: 100.0%)
+Switch to blastoise (Win Prob: 99.6%)
+Attack with aurasphere (Win Prob: 99.8%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 0.0%)
+Attack with aquajet (Win Prob: 0.0%)
+
+========================================
+  [ 37 / 50 ] Battle is started 
+========================================
+Attack with airslash (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 100.0%)
+Fallback triggered.
+Switch to venusaur (Win Prob: 99.3%)
+Switch to charizard (Win Prob: 0.0%)
+Switch to blastoise (Win Prob: 99.9%)
+Attack with aquajet (Win Prob: 99.7%)
+Attack with aquajet (Win Prob: 99.8%)
+Switch to venusaur (Win Prob: 0.0%)
+Attack with energyball (Win Prob: 0.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with surf (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 0.0%)
+
+========================================
+  [ 38 / 50 ] Battle is started 
+========================================
+Attack with aquajet (Win Prob: 99.9%)
+Attack with surf (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 99.9%)
+Attack with fireblast (Win Prob: 100.0%)
+Switch to blastoise (Win Prob: 99.5%)
+Attack with aquajet (Win Prob: 99.8%)
+Attack with aquajet (Win Prob: 99.7%)
+Attack with aquajet (Win Prob: 0.0%)
+Attack with earthpower (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 0.0%)
+Attack with energyball (Win Prob: 100.0%)
+
+========================================
+  [ 39 / 50 ] Battle is started 
+========================================
+Switch to blastoise (Win Prob: 0.4%)
+Attack with surf (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+Switch to venusaur (Win Prob: 99.5%)
+Switch to blastoise (Win Prob: 99.5%)
+Attack with surf (Win Prob: 99.7%)
+Switch to charizard (Win Prob: 99.8%)
+Attack with sunnyday (Win Prob: 0.0%)
+Attack with aquajet (Win Prob: 0.0%)
+Attack with earthpower (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 0.0%)
+
+========================================
+  [ 40 / 50 ] Battle is started 
+========================================
+Attack with fireblast (Win Prob: 100.0%)
+Switch to blastoise (Win Prob: 99.7%)
+Attack with aquajet (Win Prob: 99.6%)
+Switch to charizard (Win Prob: 99.7%)
+Attack with airslash (Win Prob: 99.6%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 0.0%)
+Attack with energyball (Win Prob: 0.0%)
+Attack with surf (Win Prob: 100.0%)
+
+========================================
+  [ 41 / 50 ] Battle is started 
+========================================
+Attack with fireblast (Win Prob: 99.9%)
+Attack with airslash (Win Prob: 100.0%)
+Attack with surf (Win Prob: 100.0%)
+Attack with icebeam (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 99.8%)
+Attack with earthpower (Win Prob: 100.0%)
+Attack with earthpower (Win Prob: 100.0%)
+
+========================================
+  [ 42 / 50 ] Battle is started 
+========================================
+Attack with surf (Win Prob: 99.8%)
+Attack with aquajet (Win Prob: 100.0%)
+Attack with icebeam (Win Prob: 97.5%)
+Switch to charizard (Win Prob: 99.9%)
+Attack with solarbeam (Win Prob: 99.9%)
+Attack with solarbeam (Win Prob: 0.0%)
+Switch to venusaur (Win Prob: 99.9%)
+Attack with earthpower (Win Prob: 99.9%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 0.0%)
+Attack with fireblast (Win Prob: 100.0%)
+
+========================================
+  [ 43 / 50 ] Battle is started 
+========================================
+Attack with earthpower (Win Prob: 0.1%)
+Attack with airslash (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 100.0%)
+Fallback triggered.
+Attack with fireblast (Win Prob: 100.0%)
+Switch to blastoise (Win Prob: 99.9%)
+Attack with aurasphere (Win Prob: 99.8%)
+Attack with aquajet (Win Prob: 99.9%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with surf (Win Prob: 100.0%)
+
+========================================
+  [ 44 / 50 ] Battle is started 
+========================================
+Attack with aurasphere (Win Prob: 99.7%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 0.1%)
+Attack with energyball (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 99.9%)
+Attack with airslash (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 0.0%)
+
+========================================
+  [ 45 / 50 ] Battle is started 
+========================================
+Attack with earthpower (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 99.9%)
+Attack with solarbeam (Win Prob: 100.0%)
+Fallback triggered.
+Attack with fireblast (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 100.0%)
+Switch to blastoise (Win Prob: 0.2%)
+Attack with surf (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+Attack with icebeam (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 100.0%)
+
+========================================
+  [ 46 / 50 ] Battle is started 
+========================================
+Attack with surf (Win Prob: 99.9%)
+Attack with aquajet (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 99.8%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 100.0%)
+
+========================================
+  [ 47 / 50 ] Battle is started 
+========================================
+Switch to venusaur (Win Prob: 99.6%)
+Switch to charizard (Win Prob: 99.9%)
+Attack with fireblast (Win Prob: 99.8%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with sunnyday (Win Prob: 0.0%)
+Switch to blastoise (Win Prob: 100.0%)
+Attack with surf (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+Attack with icebeam (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 100.0%)
+
+========================================
+  [ 48 / 50 ] Battle is started 
+========================================
+Attack with aurasphere (Win Prob: 99.9%)
+Attack with surf (Win Prob: 100.0%)
+Switch to charizard (Win Prob: 99.9%)
+Attack with fireblast (Win Prob: 100.0%)
+Attack with fireblast (Win Prob: 0.1%)
+Attack with fireblast (Win Prob: 100.0%)
+
+========================================
+  [ 49 / 50 ] Battle is started 
+========================================
+Attack with surf (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 99.8%)
+Switch to charizard (Win Prob: 100.0%)
+Attack with solarbeam (Win Prob: 100.0%)
+Fallback triggered.
+Attack with solarbeam (Win Prob: 100.0%)
+Attack with aurasphere (Win Prob: 100.0%)
+Attack with icebeam (Win Prob: 0.3%)
+Attack with energyball (Win Prob: 100.0%)
+
+========================================
+  [ 50 / 50 ] Battle is started 
+========================================
+Attack with aquajet (Win Prob: 99.5%)
+Attack with aurasphere (Win Prob: 99.9%)
+Switch to charizard (Win Prob: 99.9%)
+Attack with solarbeam (Win Prob: 100.0%)
+Fallback triggered.
+Attack with solarbeam (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 100.0%)
+Attack with energyball (Win Prob: 0.0%)
+Attack with surf (Win Prob: 100.0%)
+Attack with aquajet (Win Prob: 100.0%)
+Attack with icebeam (Win Prob: 0.0%)

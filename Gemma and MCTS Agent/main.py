@@ -5,6 +5,7 @@ import random
 from poke_env.player import RandomPlayer
 from poke_env import AccountConfiguration 
 from agent import agent
+from mcts_only_agent import mcts_only_agent
 from poke_env.player import Player
 from poke_env.battle import Battle 
 
@@ -103,17 +104,30 @@ async def main():
         account_configuration = opponent_config
     )
 
-    llm_agent = agent(
+    # llm_agent = agent(
+    #     battle_format = "gen8customgame",
+    #     team = my_team,
+    #     account_configuration = agent_config
+    # )
+
+    # await llm_agent.battle_against(opponent_config, n_battles=50)
+
+    # print(
+    #     "LLM agent won %d / 50 battles"
+    #     % (llm_agent.n_won_battles)
+    # )
+
+    mcts_agent = mcts_only_agent(
         battle_format = "gen8customgame",
         team = my_team,
         account_configuration = agent_config
     )
 
-    await llm_agent.battle_against(opponent_config, n_battles=50)
+    await mcts_agent.battle_against(opponent_config, n_battles=50)
 
     print(
-        "LLM agent won %d / 50 battles"
-        % (llm_agent.n_won_battles)
+        "MCTS-Only agent won %d / 50 battles"
+        % (mcts_agent.n_won_battles)
     )
 
     # for battle_id, battle in llm_agent.battles.items():
