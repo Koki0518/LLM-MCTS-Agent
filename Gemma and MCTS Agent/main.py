@@ -6,6 +6,8 @@ from poke_env.player import RandomPlayer
 from poke_env import AccountConfiguration 
 from agent import agent
 from mcts_only_agent import mcts_only_agent
+from gemma_only_agent import gemma_only_agent
+from llmConnection import LLMConnection as llm_connection
 from poke_env.player import Player
 from poke_env.battle import Battle 
 
@@ -85,30 +87,32 @@ Adamant Nature
 """
 
 
-class MaxDamagePlayer(Player):
-    def choose_move(self, battle):
-        if battle.available_moves:
-            best_move = max(battle.available_moves, key=lambda move: move.base_power)
-            return self.create_order(best_move)
-        else:
-            return self.choose_random_move(battle)
+# class MaxDamagePlayer(Player):
+#     def choose_move(self, battle):
+#         if battle.available_moves:
+#             best_move = max(battle.available_moves, key=lambda move: move.base_power)
+#             return self.create_order(best_move)
+#         else:
+#             return self.choose_random_move(battle)
         
 
 async def main():
-    agent_config = AccountConfiguration("my_team", None)
-    opponent_config = AccountConfiguration("opp_team", None)
+    agent_config = AccountConfiguration("llm_mcts_team", None)
+    opponent_config = AccountConfiguration("gemma_only_team", None)
+    shared_llm = llm_connection()
 
-    opponent_config = MaxDamagePlayer(
-        battle_format = "gen8customgame",
-        team = opponent_team,
-        account_configuration = opponent_config
-    )
-
-    # llm_agent = agent(
+    # opponent_config = MaxDamagePlayer(
     #     battle_format = "gen8customgame",
-    #     team = my_team,
-    #     account_configuration = agent_config
+    #     team = opponent_team,
+    #     account_configuration = opponent_config
     # )
+
+    llm_mcts_player = agent(
+        llm_instance=shared_llm,
+        battle_format = "gen8customgame",
+        team = my_team,
+        account_configuration = agent_config
+    )
 
     # await llm_agent.battle_against(opponent_config, n_battles=50)
 
@@ -117,23 +121,37 @@ async def main():
     #     % (llm_agent.n_won_battles)
     # )
 
-    mcts_agent = mcts_only_agent(
-        battle_format = "gen8customgame",
-        team = my_team,
-        account_configuration = agent_config
+    # mcts_only_player = mcts_only_agent(
+    #     battle_format = "gen8customgame",
+    #     team = opponent_team,
+    #     account_configuration = opponent_config
+    # )
+
+   
+    gemma_only_player = gemma_only_agent(
+        llm_instance=shared_llm,
+        battle_format="gen8customgame",
+        team=opponent_team, 
+        account_configuration = opponent_config
     )
 
-    await mcts_agent.battle_against(opponent_config, n_battles=50)
+    await llm_mcts_player.battle_against(gemma_only_player, n_battles=30)
 
-    print(
-        "MCTS-Only agent won %d / 50 battles"
-        % (mcts_agent.n_won_battles)
-    )
+    # print(
+    #     "MCTS-Only agent won %d / 50 battles"
+    #     % (mcts_agent.n_won_battles)
+    # )
 
-    # for battle_id, battle in llm_agent.battles.items():
-    #     if battle.finished:
-    #         print(f"Generating feedback for battle {battle_id}...")
-    #         await llm_agent.gemini_feedback(battle)
+    print("="*50)
+    print("Battle Results (30 Matches):")
+    print("LLM-MCTS Agent won: %d / 30 battles" % llm_mcts_player.n_won_battles)
+    print("Gemma-Only Agent won: %d / 30 battles" % gemma_only_player.n_won_battles)
+    print("="*50)
+
+    for battle_id, battle in llm_mcts_player.battles.items():
+        if battle.finished:
+            print(f"Generating feedback for battle {battle_id}...")
+            await llm_mcts_player.gemini_feedback(battle)
 
 if __name__ == "__main__":
     random.seed(42)

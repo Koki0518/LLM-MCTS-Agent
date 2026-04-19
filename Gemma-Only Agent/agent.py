@@ -1,5 +1,6 @@
 import json
 import asyncio
+import logging
 from poke_env.player import Player
 from poke_env.battle import Battle 
 from poke_env import AccountConfiguration
@@ -15,11 +16,22 @@ except ImportError:
 class agent(Player):
     #*args and **kwargs allow functions to accept a unknown number of arguments
     def __init__(self, *args, **kwargs):
+        llm_instance = kwargs.pop("llm_instance", None)
         super().__init__(*args, **kwargs)
         try:
-            self.llm_agent = llm_connection()
+            self.llm_agent = llm_instance if llm_instance else llm_connection()
             self.gen_data = GenData.from_gen(8)
-            print("Initialisation successful.")
+            self.battle_logger = logging.getLogger(__name__)
+            self.battle_logger.setLevel(logging.INFO)
+            if not self.battle_logger.handlers:
+                stream_handler = logging.StreamHandler()
+                file_handler = logging.FileHandler("battle_log.txt", mode='a', encoding="utf-8")
+                formatter = logging.Formatter('%(message)s')
+                stream_handler.setFormatter(formatter)
+                file_handler.setFormatter(formatter)
+                self.battle_logger.addHandler(stream_handler)
+                self.battle_logger.addHandler(file_handler) 
+            self.battle_logger.info("Initialisation successful.")
         except (ValueError, ConnectionError) as e:
             print(f"Initialisation failed: {e}")
             raise
@@ -74,7 +86,7 @@ class agent(Player):
                     decision = decision["output"]
                 reasoning = decision.get("reasoning")
                 if reasoning:
-                    print(f"\n[LLM Reasoning]: {reasoning}")
+                    self.battle_logger.info(f"\n[LLM Reasoning]: {reasoning}")
                 action = decision.get("action")
                 move_map = {self.normalize(i.id): i for i in battle.available_moves}
                 switch_map = {self.normalize(s.species): s for s in battle.available_switches}
@@ -89,10 +101,10 @@ class agent(Player):
                     if move_id:
                         target_move = move_map.get(self.normalize(move_id))
                         if target_move:
-                            print(f"[Action]: Attack with {target_move.id}")
+                            self.battle_logger.info(f"[Action]: Attack with {target_move.id}")
                             return self.create_order(target_move)
                         else:
-                            print(f"Move '{move_id}' not found in available moves")
+                            self.battle_logger.info(f"Move '{move_id}' not found in available moves")
                     return self.choose_max_damage(battle)
                 #Switch
                 elif action == "switch":
@@ -105,16 +117,16 @@ class agent(Player):
                     if pokemon_name:
                         target_pokemon = switch_map.get(self.normalize(pokemon_name))
                         if target_pokemon:
-                            print(f"[Action]: Switch to {pokemon_name}")
+                            self.battle_logger.info(f"[Action]: Switch to {pokemon_name}")
                             return self.create_order(target_pokemon)
                         else:
-                            print(f"Pokemon '{pokemon_name}' not found in switches")
+                            self.battle_logger.info(f"Pokemon '{pokemon_name}' not found in switches")
                     return self.choose_random_move(battle)
 
             except json.JSONDecodeError as e:
-                print(f"JSON Decode Error: {e}")
+                self.battle_logger.error(f"JSON Decode Error: {e}")
             except Exception as e:
-                print(f"Unexpected Error: {e}")
+                self.battle_logger.error(f"Unexpected Error: {e}")
         return self.choose_max_damage(battle)    
 
     # Helper method to normalize strings (removing spaces, dashes, lowercase)               

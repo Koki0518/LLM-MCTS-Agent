@@ -11,7 +11,7 @@ class mcts_only_agent(agent):
         if self.current_battle_id != battle.battle_tag:
             self.current_battle_id = battle.battle_tag
             current_match = self.n_finished_battles + 1
-            msg = f"\n{'='*40}\n  [ {current_match} / 50 ] Battle is started \n{'='*40}"
+            msg = f"\n{'='*40}\n  [ {current_match} / 30 ] Battle is started \n{'='*40}"
             self.battle_logger.info(msg)
 
         if not battle.available_moves and battle.available_switches:

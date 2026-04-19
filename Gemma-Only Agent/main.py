@@ -8,64 +8,78 @@ from poke_env.player import Player
 from poke_env.battle import Battle 
 
 
-Fire_team = """
-Charmander @ Eviolite  
-Ability: Blaze  
-Level: 30  
-Tera Type: Fire  
-- Dragon Dance  
-- Protect  
-- Fire Punch  
-- Will-O-Wisp  
+my_team = """
+Charizard @ Life Orb
+Ability: Solar Power
+Level: 50
+Tera Type: Grass
+EVs: 252 SpA / 4 SpD / 252 Spe
+Naive Nature
+IVs: 0 Atk
+- Sunny Day
+- Solar Beam
+- Fire Blast
+- Air Slash
 
-Chimchar @ Focus Sash  
-Ability: Blaze  
-Level: 30  
-Tera Type: Fire  
-- Facade  
-- Substitute  
-- Swords Dance  
-- Stealth Rock  
+Blastoise @ White Herb
+Ability: Torrent
+Level: 50
+Tera Type: Steel
+EVs: 252 SpA / 4 SpD / 252 Spe
+Modest Nature
+IVs: 0 Atk
+- Aqua Jet
+- Surf
+- Ice Beam
+- Aura Sphere 
 
-Torchic @ Oran Berry  
-Ability: Blaze  
-Level: 30  
-Tera Type: Fire  
-- Flame Charge  
-- Detect  
-- Swords Dance  
-- Feather Dance  
+Venusaur @ Black Sludge
+Ability: Chlorophyll
+Level: 50
+Tera Type: Ground
+EVs: 252 SpA / 4 SpD / 252 Spe
+Modest Nature
+IVs: 0 Atk
+- Energy Ball
+- Sludge Bomb
+- Earth Power
+- Synthesis
 """
 
-Water_team = """
-Squirtle @ Eviolite  
-Ability: Torrent  
-Level: 30  
-Tera Type: Water  
-IVs: 0 Atk  
-- Water Pulse 
-- Ice Beam 
-- Aqua Ring  
-- Iron Defense  
+opponent_team = """
+Infernape @ Focus Sash
+Ability: Blaze
+Level: 50
+Tera Type: Electric
+EVs: 252 Atk / 4 SpA / 252 Spe
+Naive Nature
+- Close Combat
+- Grass Knot
+- Mach Punch
+- Overheat
 
-Mudkip @ Oran Berry  
-Ability: Torrent  
-Level: 30  
-Tera Type: Water  
-- Waterfall  
-- Rock Tomb  
-- Protect  
-- Earth Power  
+Empoleon @ Shuca Berry
+Ability: Competitive
+Level: 50
+Tera Type: Flying
+EVs: 252 HP / 4 Def / 252 SpA
+Calm Nature
+IVs: 0 Atk
+- Air Slash
+- Flash Cannon
+- Roost
+- Grass Knot
 
-Piplup @ Mystic Water  
-Ability: Torrent  
-Level: 30  
-Tera Type: Water  
-IVs: 0 Atk  
-- Bubble Beam  
-- Icy Wind  
-- Yawn  
-- Protect  
+Torterra @ Yache Berry
+Ability: Overgrow
+Level: 50
+Tera Type: Rock
+EVs: 252 HP / 252 Atk / 4 SpD
+Adamant Nature
+- Wood Hammer
+- Earthquake
+- Stone Edge
+- Synthesis
 """
 
 
@@ -84,20 +98,20 @@ async def main():
 
     opponent_config = MaxDamagePlayer(
         battle_format = "gen8customgame",
-        team = Fire_team,
+        team = opponent_team,
         account_configuration = opponent_config
     )
 
     llm_agent = agent(
         battle_format = "gen8customgame",
-        team = Fire_team,
+        team = my_team,
         account_configuration = agent_config
     )
 
-    await llm_agent.battle_against(opponent_config, n_battles=2)
+    await llm_agent.battle_against(opponent_config, n_battles=50)
 
     print(
-        "LLM agent won %d / 2 battles"
+        "LLM agent won %d / 50 battles"
         % (llm_agent.n_won_battles)
     )
 
