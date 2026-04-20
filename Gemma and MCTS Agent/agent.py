@@ -514,7 +514,37 @@ class agent(Player):
     
     def choose_max_damage(self, battle:Battle):
         if battle.available_moves:
-            best_move = max(battle.available_moves, key=lambda move: move.base_power)
+            #Check the weather
+            is_sunny = False
+            is_rain = False
+            if battle.weather:
+                weather_str = ""
+                if hasattr(battle.weather, 'name'):
+                    weather_str = battle.weather.name.upper()
+                elif isinstance(battle.weather, dict):
+                    weather_str = str(list(battle.weather.keys())).upper()
+                else:
+                    weather_str = str(battle.weather).upper()
+                
+                if "SUNNYDAY" in weather_str:
+                    is_sunny = True
+                if "RAINDANCE" in weather_str:
+                    is_rain = True
+            #Check if the move takes 2 turn
+            immediate_moves = []
+            for move in battle.available_moves:
+                is_two_turn_move = 'charge' in move.flags
+                #Only if it's a particular day, we can use the specific move in 1 turn
+                if is_two_turn_move:
+                    if (is_sunny and move.id in ["solarbeam", "solarblade"]) or (is_rain and move.id == "electroshot"):
+                        is_two_turn_move = False
+                #Store the move that takes just 1 turn
+                if not is_two_turn_move:
+                    immediate_moves.append(move)
+            #If there're no immediate moves
+            if not immediate_moves:
+                immediate_moves = battle.available_moves
+            best_move = max(immediate_moves, key=lambda move: move.base_power)
             return self.create_order(best_move)
         else:
             return self.choose_random_move(battle)

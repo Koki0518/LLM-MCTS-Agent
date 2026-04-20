@@ -185,6 +185,7 @@ async def main():
         await llm_mcts_player.battle_against(gemma_only_player, n_battles=1)
         latest_battle_id = list(llm_mcts_player.battles.keys())[-1]
         latest_battle = llm_mcts_player.battles[latest_battle_id]
+        await asyncio.sleep(15)
         await llm_mcts_player.gemini_feedback(latest_battle)
 
     print("\n" + "="*50)
