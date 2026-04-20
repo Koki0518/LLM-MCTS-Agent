@@ -28,6 +28,7 @@ class agent(Player):
         try:
             self.llm_agent = llm_instance if llm_instance else llm_connection()
             self.gen_data = GenData.from_gen(8)
+            self.opponent_revealed_moves = {}
             #To guess the opponent's move when it is unknown
             self.fallback_moves_map = {
                 "NORMAL": ["doubleedge", "hypervoice"],
@@ -117,9 +118,21 @@ class agent(Player):
         my_active = battle.active_pokemon
         opp_active = battle.opponent_active_pokemon
         my_moves = battle.available_moves
-        opp_moves = list(opp_active.moves.values()) if opp_active else []
-        if len(opp_moves) == 0:
-            opp_moves = self.guess_opponent_moves(opp_active)
+        opp_moves = []
+        if opp_active:
+            species = opp_active.species
+            if species not in self.opponent_revealed_moves:
+                self.opponent_revealed_moves[species] = set()
+            #Store the opp moves that they already used
+            for move_id in opp_active.moves:
+                self.opponent_revealed_moves[species].add(move_id)
+            opp_moves = [Move(m_id, gen=8) for m_id in self.opponent_revealed_moves[species]]
+            #If the moves are not all revealed, fill that with the guessed moves
+            if len(opp_moves) < 4:
+                guessed = self.guess_opponent_moves(opp_active)
+                for gm in guessed:
+                    if gm.id not in self.opponent_revealed_moves[species] and len(opp_moves) < 4:
+                        opp_moves.append(gm)
         opp_switches = [opp_pokemon for opp_pokemon in battle.opponent_team.values() if not opp_pokemon.active and opp_pokemon.current_hp_fraction > 0]
         current_state = mcts_pokemon(
             my_active = my_active,
@@ -137,7 +150,7 @@ class agent(Player):
             gen_data = self.gen_data
         )
         mcts = MCTS(current_state, training = True)
-        mcts.self_play(iterations = 5000)
+        mcts.self_play(iterations = 10000)
         action_nodes = []
         for index, child_node in mcts.root.children.items():
             current_node = child_node
@@ -361,7 +374,9 @@ class agent(Player):
         if os.path.exists("feedbacks.txt"):
             with open("feedbacks.txt", "r", encoding="utf-8") as f:
                 lines = f.readlines()
-                feedback = "".join(lines[-3:]).strip()
+                valid_feedbacks = [line for line in lines if "No feedback generated" not in line and line.strip()]
+                if valid_feedbacks:
+                    feedback = "".join(valid_feedbacks[-3:]).strip()
         #----------------
         my_active = battle.active_pokemon
         opp_active = battle.opponent_active_pokemon

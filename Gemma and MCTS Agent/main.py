@@ -174,23 +174,24 @@ async def main():
         account_configuration = opponent_config
     )
 
-    await llm_mcts_player.battle_against(gemma_only_player, n_battles=30)
 
     # print(
     #     "MCTS-Only agent won %d / 50 battles"
     #     % (mcts_agent.n_won_battles)
     # )
 
-    print("="*50)
-    print("Battle Results (30 Matches):")
+    for i in range(1, 31):
+        print(f"\n[Match {i}/30] Starting battle...")
+        await llm_mcts_player.battle_against(gemma_only_player, n_battles=1)
+        latest_battle_id = list(llm_mcts_player.battles.keys())[-1]
+        latest_battle = llm_mcts_player.battles[latest_battle_id]
+        await llm_mcts_player.gemini_feedback(latest_battle)
+
+    print("\n" + "="*50)
+    print("Final Battle Results (30 Matches):")
     print("LLM-MCTS Agent won: %d / 30 battles" % llm_mcts_player.n_won_battles)
     print("Gemma-Only Agent won: %d / 30 battles" % gemma_only_player.n_won_battles)
     print("="*50)
-
-    for battle_id, battle in llm_mcts_player.battles.items():
-        if battle.finished:
-            print(f"Generating feedback for battle {battle_id}...")
-            await llm_mcts_player.gemini_feedback(battle)
 
 if __name__ == "__main__":
     random.seed(42)
