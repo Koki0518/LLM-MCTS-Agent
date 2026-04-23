@@ -188,15 +188,15 @@ class agent(Player):
         if battle.available_moves or battle.available_switches:
             mcts_results = await asyncio.to_thread(self.get_mcts_analysis, battle)
             #Print MCTS results ---
-            # self.battle_logger.info(f"\n{'='*50}")
-            # self.battle_logger.info(f"[MCTS DEBUG] Turn {battle.turn}")
-            # self.battle_logger.info(f"{'='*50}")
-            # for index, data in mcts_results.items():
-            #     self.battle_logger.info(f"Action Index : {index}")
-            #     self.battle_logger.info(f"Win Prob     : {data['score'] * 100:.1f}%")
-            #     path = " ->\n  ".join([str(state).split("_Turn")[0] for state in data["procedure"]])
-            #     self.battle_logger.info(f"Trajectory   :\n  {path}")
-            #     self.battle_logger.info("-" * 50)
+            print(f"\n{'='*50}")
+            print(f"[MCTS DEBUG] Turn {battle.turn}")
+            print(f"{'='*50}")
+            for index, data in mcts_results.items():
+                print(f"Action Index : {index}")
+                print(f"Win Prob     : {data['score'] * 100:.1f}%")
+                path = " ->\n  ".join([str(state).split("_Turn")[0] for state in data["procedure"]])
+                print(f"Trajectory   :\n  {path}")
+                print("-" * 50)
         #----------------------
         else:
             mcts_results = {}

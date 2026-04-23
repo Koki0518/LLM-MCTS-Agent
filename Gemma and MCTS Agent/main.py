@@ -125,26 +125,26 @@ IVs: 0 Atk
 # """
 
 
-class MaxDamagePlayer(Player):
-    def choose_move(self, battle):
-        if battle.available_moves:
-            best_move = max(battle.available_moves, key=lambda move: move.base_power)
-            return self.create_order(best_move)
-        else:
-            return self.choose_random_move(battle)
+# class MaxDamagePlayer(Player):
+#     def choose_move(self, battle):
+#         if battle.available_moves:
+#             best_move = max(battle.available_moves, key=lambda move: move.base_power)
+#             return self.create_order(best_move)
+#         else:
+#             return self.choose_random_move(battle)
         
 
 async def main():
     agent_config = AccountConfiguration("llm_mcts_team", None)
-    max_damage_config = AccountConfiguration("max_damage_heuristic_team", None)
+    opponent_config = AccountConfiguration("opponent_team", None)
     shared_llm = llm_connection()
     shared_llm.lock = asyncio.Lock()
 
-    max_damage_player = MaxDamagePlayer(
-        battle_format = "gen8customgame",
-        team = opponent_team,
-        account_configuration = max_damage_config
-    )
+    # max_damage_player = MaxDamagePlayer(
+    #     battle_format = "gen8customgame",
+    #     team = opponent_team,
+    #     account_configuration = max_damage_config
+    # )
 
     llm_mcts_player = agent(
         llm_instance=shared_llm,
@@ -167,12 +167,12 @@ async def main():
     # )
 
    
-    # gemma_only_player = gemma_only_agent(
-    #     llm_instance=shared_llm,
-    #     battle_format="gen8customgame",
-    #     team=opponent_team, 
-    #     account_configuration = opponent_config
-    # )
+    gemma_only_player = gemma_only_agent(
+        llm_instance=shared_llm,
+        battle_format="gen8customgame",
+        team=opponent_team, 
+        account_configuration = opponent_config
+    )
 
 
     # print(
@@ -180,18 +180,18 @@ async def main():
     #     % (mcts_agent.n_won_battles)
     # )
 
-    for i in range(1, 51):
-        print(f"\n[Match {i}/50] Starting battle...")
-        await llm_mcts_player.battle_against(max_damage_player, n_battles=1)
+    for i in range(1, 31):
+        print(f"\n[Match {i}/30] Starting battle...")
+        await llm_mcts_player.battle_against(gemma_only_player, n_battles=1)
         latest_battle_id = list(llm_mcts_player.battles.keys())[-1]
         latest_battle = llm_mcts_player.battles[latest_battle_id]
         await asyncio.sleep(15)
         await llm_mcts_player.gemini_feedback(latest_battle)
 
     print("\n" + "="*50)
-    #print("Final Battle Results (30 Matches):")
-    print("LLM-MCTS Agent won: %d / 50 battles" % llm_mcts_player.n_won_battles)
-    # print("Gemma-Only Agent won: %d / 30 battles" % gemma_only_player.n_won_battles)
+    print("Final Battle Results (30 Matches):")
+    print("LLM-MCTS Agent won: %d / 30 battles" % llm_mcts_player.n_won_battles)
+    print("Gemma-Only Agent won: %d / 30 battles" % gemma_only_player.n_won_battles)
     print("="*50)
 
 if __name__ == "__main__":
