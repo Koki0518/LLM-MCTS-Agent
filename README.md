@@ -10,7 +10,7 @@
 ### Requirements
 - Environment Details: Package Manager: pip 25.3 (Python 3.13) 
 - Hardware Acceleration: CUDA 13.1 
-- Requirements.txt path: https://cseegit.essex.ac.uk/25-26-ce301/25-26_CE301_kiriyama_koki/-/blob/master/Gemma%20and%20MCTS/requirements.txt
+- Requirements.txt path: https://github.com/Koki0518/LLM-MCTS-Agent/blob/master/Gemma%20and%20MCTS%20Agent/requirements.txt
 ---
 ### How to Run
 ***How to run the agent simulation:*** 
